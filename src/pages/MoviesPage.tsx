@@ -12,6 +12,8 @@ import { fetchMovieGenres, fetchMovies } from "../api/movies";
 import type { Genre } from "../types/movies";
 import MovieList from "../components/HomePage/MovieList";
 import LoadMore from "../components/HomePage/LoadMore";
+import FilterPanel from "../components/MoviesPage/FilterPanel";
+import useMovieFilters from "../hooks/useMovieFilters";
 
 function MoviesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -31,6 +33,9 @@ function MoviesPage() {
       return prev;
     });
   }
+
+  const { filters, hasActiveFilters, changeFilter, resetFilters } =
+    useMovieFilters();
 
   const genresQuery = useQuery({
     queryKey: ["genres", "movies"],
@@ -64,9 +69,9 @@ function MoviesPage() {
   }
 
   const moviesQuery = useInfiniteQuery({
-    queryKey: ["movies", "infinite", selectedGenre.id, sorting],
+    queryKey: ["movies", "infinite", selectedGenre.id, sorting, filters],
     queryFn: ({ pageParam }) =>
-      fetchMovies(selectedGenre.id, sorting, pageParam),
+      fetchMovies(selectedGenre.id, sorting, filters, pageParam),
 
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
@@ -80,7 +85,7 @@ function MoviesPage() {
 
   const movies = moviesQuery.data?.pages.flatMap((page) => page.results);
 
-  const movieCount = 9874;
+  const movieCount = moviesQuery.data?.pages[0]?.total_results;
 
   return (
     <>
@@ -88,7 +93,9 @@ function MoviesPage() {
         <div className="flex flex-col gap-2">
           <h1 className="text-foreground text-5xl">Movies</h1>
           <p className="text-muted">
-            {movieCount.toLocaleString("en-US", { compactDisplay: "long" })}{" "}
+            {movieCount === undefined
+              ? "—"
+              : movieCount.toLocaleString("en-US")}{" "}
             movies
           </p>
         </div>
@@ -108,7 +115,15 @@ function MoviesPage() {
           onGenreChange={changeGenre}
         />
       </div>
-      <div className="mt-3">
+      <div className="mt-2">
+        <FilterPanel
+          filters={filters}
+          canReset={hasActiveFilters}
+          onChange={changeFilter}
+          onReset={resetFilters}
+        />
+      </div>
+      <div className="mt-6">
         <MovieList
           movies={movies}
           isPending={moviesQuery.isPending}

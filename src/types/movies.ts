@@ -29,6 +29,7 @@ export interface MoviesResponse {
   page: number;
   results: MovieSummary[];
   total_pages: number;
+  total_results: number;
 }
 
 export interface MovieDetails extends MovieBase {
@@ -43,5 +44,10 @@ export interface MovieDetails extends MovieBase {
   belongs_to_collection: Collection;
 }
 
-export type MovieFilter =
-  "year_from" | "year_to" | "runtime_max" | "rating_min" | "lang";
+export interface MovieFilters {
+  yearFrom: number;
+  yearTo: number;
+  runtimeMax: number;
+  ratingMin: number;
+  lang: string;
+}

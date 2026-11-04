@@ -3,6 +3,7 @@ import { HomeBackground } from "../components/HomePage/HeroBackground";
 import { fetchMovieGenres, fetchMovies } from "../api/movies";
 import HeroMovie from "../components/HomePage/HeroMovie";
 import {
+  DEFAULT_MOVIE_FILTERS,
   DEFAULT_MOVIE_SORT_OPTION,
   isMovieSort,
   UNSELECTED_GENRE,
@@ -72,7 +73,7 @@ function HomePage() {
   const moviesQuery = useInfiniteQuery({
     queryKey: ["movies", "infinite", selectedGenre.id, sorting],
     queryFn: ({ pageParam }) =>
-      fetchMovies(selectedGenre.id, sorting, pageParam),
+      fetchMovies(selectedGenre.id, sorting, DEFAULT_MOVIE_FILTERS, pageParam),
 
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
