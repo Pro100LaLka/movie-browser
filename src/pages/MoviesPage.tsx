@@ -8,14 +8,15 @@ import {
   type MovieSort,
 } from "../constants/movies";
 import { GenreList } from "../components/HomePage/GenreList";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { fetchMovieGenres, fetchMovies } from "../api/movies";
+import { useQuery } from "@tanstack/react-query";
+import { fetchMovieGenres } from "../api/movies";
 import type { Genre } from "../types/movies";
 import MovieList from "../components/HomePage/MovieList";
 import LoadMore from "../components/HomePage/LoadMore";
 import FilterPanel from "../components/MoviesPage/FilterPanel";
 import useMovieFilters from "../hooks/useMovieFilters";
 import ActiveFilters from "../components/MoviesPage/ActiveFilters";
+import useMoviesQuery from "../hooks/useMoviesQuery";
 
 function MoviesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -83,24 +84,16 @@ function MoviesPage() {
     });
   }
 
-  const moviesQuery = useInfiniteQuery({
-    queryKey: ["movies", "infinite", selectedGenre.id, sorting, filters],
-    queryFn: ({ pageParam }) =>
-      fetchMovies(selectedGenre.id, sorting, filters, pageParam),
-
-    initialPageParam: 1,
-    getNextPageParam: (lastPage) =>
-      lastPage.page < lastPage.total_pages ? lastPage.page + 1 : undefined,
-
-    enabled: !waitingForGenres,
-
-    staleTime: 1000 * 60 * 60,
-    gcTime: 1000 * 60 * 60,
-  });
+  const moviesQuery = useMoviesQuery(
+    selectedGenre.id,
+    sorting,
+    filters,
+    !waitingForGenres,
+  );
 
   const movies = moviesQuery.data?.pages.flatMap((page) => page.results);
 
-  const movieCount = moviesQuery.data?.pages[0]?.total_results;
+  const movieCount = moviesQuery.data?.pages[0]?.totalResults;
 
   return (
     <>

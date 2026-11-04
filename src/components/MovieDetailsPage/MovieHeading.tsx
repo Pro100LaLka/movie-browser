@@ -9,7 +9,7 @@ function MovieHeading({ movieDetails }: MovieHeadingProps) {
   return (
     <>
       {movieDetails.tagline && (
-        <p className="text-muted h-5 tracking-wider uppercase">
+        <p className="text-muted min-h-5 tracking-wider uppercase">
           {movieDetails.tagline}
         </p>
       )}

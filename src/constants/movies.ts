@@ -1,5 +1,9 @@
 import type { Genre, MovieFilters } from "../types/movies";
 
+export const TMDB_MAX_PAGE = 500;
+export const FIRST_BATCH_PAGES = 3;
+export const NEXT_BATCH_PAGES = 2;
+
 export const MOVIE_SORT_OPTIONS = [
   "trending",
   "most voted",
@@ -32,9 +36,10 @@ export const RATING_RANGE = { min: 0, max: 10, step: 0.5 } as const;
 export const LANGUAGES = [
   { code: "en", name: "English" },
   { code: "fr", name: "French" },
+  { code: "es", name: "Spanish" },
+  { code: "ru", name: "Russian" },
   { code: "ja", name: "Japanese" },
   { code: "ko", name: "Korean" },
-  { code: "es", name: "Spanish" },
 ] as const;
 
 export const FILTER_DEFAULTS = {

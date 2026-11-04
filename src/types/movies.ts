@@ -32,6 +32,13 @@ export interface MoviesResponse {
   total_results: number;
 }
 
+export interface MovieBatch {
+  results: MovieSummary[];
+  endPage: number;
+  totalPages: number;
+  totalResults: number;
+}
+
 export interface MovieDetails extends MovieBase {
   genres: Genre[];
   imdb_id: string;

@@ -1,6 +1,6 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { HomeBackground } from "../components/HomePage/HeroBackground";
-import { fetchMovieGenres, fetchMovies } from "../api/movies";
+import { fetchMovieGenres } from "../api/movies";
 import HeroMovie from "../components/HomePage/HeroMovie";
 import {
   DEFAULT_MOVIE_FILTERS,
@@ -17,6 +17,7 @@ import SelectedGenre from "../components/HomePage/SelectedGenre";
 import LoadMore from "../components/HomePage/LoadMore";
 import useMovieDetailsQuery from "../hooks/useMovieDetailsQuery";
 import { useSearchParams } from "react-router";
+import useMoviesQuery from "../hooks/useMoviesQuery";
 
 const heroMovieNumber = 0;
 
@@ -70,20 +71,12 @@ function HomePage() {
     });
   }
 
-  const moviesQuery = useInfiniteQuery({
-    queryKey: ["movies", "infinite", selectedGenre.id, sorting],
-    queryFn: ({ pageParam }) =>
-      fetchMovies(selectedGenre.id, sorting, DEFAULT_MOVIE_FILTERS, pageParam),
-
-    initialPageParam: 1,
-    getNextPageParam: (lastPage) =>
-      lastPage.page < lastPage.total_pages ? lastPage.page + 1 : undefined,
-
-    enabled: !waitingForGenres,
-
-    staleTime: 1000 * 60 * 60,
-    gcTime: 1000 * 60 * 60,
-  });
+  const moviesQuery = useMoviesQuery(
+    selectedGenre.id,
+    sorting,
+    DEFAULT_MOVIE_FILTERS,
+    !waitingForGenres,
+  );
 
   const movies = moviesQuery.data?.pages.flatMap((page) => page.results);
   const heroMovieSum = moviesQuery.data?.pages[0]?.results[heroMovieNumber];
