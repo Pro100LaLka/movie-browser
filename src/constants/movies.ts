@@ -21,7 +21,23 @@ export const UNSELECTED_GENRE: Genre = {
 
 export const MIN_SEARCH_LENGTH = 2;
 
-export const FILTER_YEARS = Array.from(
-  { length: 20 },
-  (_, index) => 1950 + index * 4,
-);
+export const RUNTIME_RANGE = { min: 40, max: 240, step: 10 } as const;
+export const RATING_RANGE = { min: 0, max: 10, step: 0.5 } as const;
+
+export const LANGUAGES = [
+  { code: "en", name: "English" },
+  { code: "fr", name: "French" },
+  { code: "ja", name: "Japanese" },
+  { code: "ko", name: "Korean" },
+  { code: "es", name: "Spanish" },
+] as const;
+
+export const FILTER_DEFAULTS = {
+  year_from: "0",
+  year_to: "0",
+  runtime_max: String(RUNTIME_RANGE.max),
+  rating_min: "0",
+  lang: "",
+} as const;
+
+export type MovieFilter = keyof typeof FILTER_DEFAULTS;
