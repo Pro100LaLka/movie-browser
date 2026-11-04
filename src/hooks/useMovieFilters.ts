@@ -64,6 +64,13 @@ function useMovieFilters() {
     });
   }
 
+  function removeFilters(keys: MovieFilter[]) {
+    setSearchParams((prev) => {
+      for (const key of keys) prev.delete(key);
+      return prev;
+    });
+  }
+
   function resetFilters() {
     setSearchParams((prev) => {
       for (const filter of Object.keys(FILTER_DEFAULTS)) prev.delete(filter);
@@ -71,7 +78,13 @@ function useMovieFilters() {
     });
   }
 
-  return { filters, hasActiveFilters, changeFilter, resetFilters };
+  return {
+    filters,
+    hasActiveFilters,
+    changeFilter,
+    removeFilters,
+    resetFilters,
+  };
 }
 
 export default useMovieFilters;

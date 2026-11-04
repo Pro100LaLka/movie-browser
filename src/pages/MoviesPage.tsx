@@ -2,6 +2,7 @@ import { useSearchParams } from "react-router";
 import SortDropdown from "../components/HomePage/SortDropdown";
 import {
   DEFAULT_MOVIE_SORT_OPTION,
+  FILTER_DEFAULTS,
   isMovieSort,
   UNSELECTED_GENRE,
   type MovieSort,
@@ -14,6 +15,7 @@ import MovieList from "../components/HomePage/MovieList";
 import LoadMore from "../components/HomePage/LoadMore";
 import FilterPanel from "../components/MoviesPage/FilterPanel";
 import useMovieFilters from "../hooks/useMovieFilters";
+import ActiveFilters from "../components/MoviesPage/ActiveFilters";
 
 function MoviesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -33,9 +35,6 @@ function MoviesPage() {
       return prev;
     });
   }
-
-  const { filters, hasActiveFilters, changeFilter, resetFilters } =
-    useMovieFilters();
 
   const genresQuery = useQuery({
     queryKey: ["genres", "movies"],
@@ -64,6 +63,22 @@ function MoviesPage() {
       } else {
         prev.set("genre", String(genre.id));
       }
+      return prev;
+    });
+  }
+
+  const {
+    filters,
+    hasActiveFilters,
+    changeFilter,
+    removeFilters,
+    resetFilters,
+  } = useMovieFilters();
+
+  function clearAll() {
+    setSearchParams((prev) => {
+      prev.delete("genre");
+      for (const filter of Object.keys(FILTER_DEFAULTS)) prev.delete(filter);
       return prev;
     });
   }
@@ -121,6 +136,15 @@ function MoviesPage() {
           canReset={hasActiveFilters}
           onChange={changeFilter}
           onReset={resetFilters}
+        />
+      </div>
+      <div>
+        <ActiveFilters
+          selectedGenre={selectedGenre}
+          filters={filters}
+          onRemoveGenre={() => changeGenre(UNSELECTED_GENRE)}
+          onRemoveFilters={removeFilters}
+          onClearAll={clearAll}
         />
       </div>
       <div className="mt-6">
