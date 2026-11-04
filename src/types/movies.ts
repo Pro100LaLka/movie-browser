@@ -42,3 +42,6 @@ export interface MovieDetails extends MovieBase {
   production_companies: Array<{ name: string }>;
   belongs_to_collection: Collection;
 }
+
+export type MovieFilter =
+  "year_from" | "year_to" | "runtime_max" | "rating_min" | "lang";

@@ -20,3 +20,8 @@ export const UNSELECTED_GENRE: Genre = {
 };
 
 export const MIN_SEARCH_LENGTH = 2;
+
+export const FILTER_YEARS = Array.from(
+  { length: 20 },
+  (_, index) => 1950 + index * 4,
+);

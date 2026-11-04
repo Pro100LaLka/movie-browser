@@ -45,7 +45,7 @@ function SortDropdown({ sorting, onSortingChange }: SortDropdownProps) {
       <button
         id="sorting"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="text-foreground border-muted bg-background/80 focus:border-primary focus:ring-primary hover:bg-surface/80 flex w-40 cursor-pointer items-center justify-between rounded-lg border px-4 py-1.5 text-start capitalize focus:ring-2 focus-visible:outline-none"
+        className="text-foreground border-muted bg-surface/80 focus:border-primary focus:ring-primary hover:bg-surface-hover/60 flex w-40 cursor-pointer items-center justify-between rounded-lg border px-4 py-1.5 text-start capitalize focus:ring-2 focus-visible:outline-none"
       >
         {sorting}
         {isOpen ? <ArrowIcon direction="down" /> : <ArrowIcon direction="up" />}
