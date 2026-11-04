@@ -9,12 +9,12 @@ import {
   UNSELECTED_GENRE,
   type MovieSort,
 } from "../constants/movies";
-import SortDropdown from "../components/HomePage/SortDropdown";
-import { GenreList } from "../components/HomePage/GenreList";
-import MovieList from "../components/HomePage/MovieList";
+import SortDropdown from "../components/MoviesPage/SortDropdown";
+import { GenreList } from "../components/MoviesPage/GenreList";
+import MovieList from "../components/MoviesPage/MovieList";
 import type { Genre } from "../types/movies";
-import SelectedGenre from "../components/HomePage/SelectedGenre";
-import LoadMore from "../components/HomePage/LoadMore";
+import SelectedGenre from "../components/MoviesPage/SelectedGenre";
+import LoadMore from "../components/MoviesPage/LoadMore";
 import useMovieDetailsQuery from "../hooks/useMovieDetailsQuery";
 import { useSearchParams } from "react-router";
 import useMoviesQuery from "../hooks/useMoviesQuery";

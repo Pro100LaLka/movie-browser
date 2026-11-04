@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import useSearchQuery from "../hooks/useSearchQuery";
-import MovieList from "../components/HomePage/MovieList";
+import MovieList from "../components/MoviesPage/MovieList";
 
 function SearchPage() {
   const [searchParams] = useSearchParams();

@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router";
-import SortDropdown from "../components/HomePage/SortDropdown";
+import SortDropdown from "../components/MoviesPage/SortDropdown";
 import {
   DEFAULT_MOVIE_SORT_OPTION,
   FILTER_DEFAULTS,
@@ -7,12 +7,12 @@ import {
   UNSELECTED_GENRE,
   type MovieSort,
 } from "../constants/movies";
-import { GenreList } from "../components/HomePage/GenreList";
+import { GenreList } from "../components/MoviesPage/GenreList";
 import { useQuery } from "@tanstack/react-query";
 import { fetchMovieGenres } from "../api/movies";
 import type { Genre } from "../types/movies";
-import MovieList from "../components/HomePage/MovieList";
-import LoadMore from "../components/HomePage/LoadMore";
+import MovieList from "../components/MoviesPage/MovieList";
+import LoadMore from "../components/MoviesPage/LoadMore";
 import FilterPanel from "../components/MoviesPage/FilterPanel";
 import useMovieFilters from "../hooks/useMovieFilters";
 import ActiveFilters from "../components/MoviesPage/ActiveFilters";
