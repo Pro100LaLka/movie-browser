@@ -1,5 +1,5 @@
 import type { MovieSummary } from "../../types/movies";
-import MovieCard from "../HomePage/MovieCard";
+import MovieCard from "../MovieCard";
 
 interface MovieListProps {
   movies: MovieSummary[] | undefined;
