@@ -74,6 +74,7 @@ function MoviesPage() {
     filters,
     hasActiveFilters,
     changeFilter,
+    changeYears,
     removeFilters,
     resetFilters,
   } = useMovieFilters();
@@ -130,6 +131,7 @@ function MoviesPage() {
           filters={filters}
           canReset={hasActiveFilters}
           onChange={changeFilter}
+          onYearsChange={changeYears}
           onReset={resetFilters}
         />
       </div>

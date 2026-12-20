@@ -1,7 +1,8 @@
 import { useSearchParams } from "react-router";
 import {
   FILTER_DEFAULTS,
-  FILTER_YEARS,
+  CURRENT_YEAR,
+  FIRST_YEAR,
   LANGUAGES,
   RATING_RANGE,
   RUNTIME_RANGE,
@@ -22,7 +23,8 @@ function readNumber(
 function useMovieFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const isYear = (n: number) => [0, ...FILTER_YEARS].includes(n);
+  const isYear = (n: number) =>
+    Number.isInteger(n) && n >= FIRST_YEAR && n <= CURRENT_YEAR;
   let yearFrom = readNumber(searchParams.get("year_from"), 0, isYear);
   let yearTo = readNumber(searchParams.get("year_to"), 0, isYear);
   if (yearFrom && yearTo && yearFrom > yearTo)
@@ -64,6 +66,16 @@ function useMovieFilters() {
     });
   }
 
+  function changeYears(from: number, to: number) {
+    setSearchParams((prev) => {
+      if (from) prev.set("year_from", String(from));
+      else prev.delete("year_from");
+      if (to) prev.set("year_to", String(to));
+      else prev.delete("year_to");
+      return prev;
+    });
+  }
+
   function removeFilters(keys: MovieFilter[]) {
     setSearchParams((prev) => {
       for (const key of keys) prev.delete(key);
@@ -82,6 +94,7 @@ function useMovieFilters() {
     filters,
     hasActiveFilters,
     changeFilter,
+    changeYears,
     removeFilters,
     resetFilters,
   };
