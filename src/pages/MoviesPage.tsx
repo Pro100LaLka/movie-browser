@@ -17,6 +17,8 @@ import FilterPanel from "../components/MoviesPage/FilterPanel";
 import useMovieFilters from "../hooks/useMovieFilters";
 import ActiveFilters from "../components/MoviesPage/ActiveFilters";
 import useMoviesQuery from "../hooks/useMoviesQuery";
+import EmptyState from "../components/EmptyState";
+import FilterIcon from "../components/Icons/FilterIcon";
 
 function MoviesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -141,11 +143,21 @@ function MoviesPage() {
         />
       </div>
       <div className="mt-6">
-        <MovieList
-          movies={movies}
-          isPending={moviesQuery.isPending}
-          error={moviesQuery.isError}
-        />
+        {movieCount === 0 ? (
+          <EmptyState
+            icon={<FilterIcon />}
+            message="No movies match your filters"
+            recommendation="Try a wider year range or remove a filter."
+            buttonMessage="Clear filters"
+            buttonAction={clearAll}
+          />
+        ) : (
+          <MovieList
+            movies={movies}
+            isPending={moviesQuery.isPending}
+            error={moviesQuery.isError}
+          />
+        )}
       </div>
       <div className="flex h-30 items-center justify-center">
         <LoadMore
