@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-interface EmptyStateProps {
+interface StatusMessageProps {
   icon: ReactNode;
   message: string;
   recommendation: string;
@@ -8,13 +8,13 @@ interface EmptyStateProps {
   buttonAction: () => void;
 }
 
-function EmptyState({
+function StatusMessage({
   icon,
   message,
   recommendation,
   buttonMessage,
   buttonAction,
-}: EmptyStateProps) {
+}: StatusMessageProps) {
   return (
     <div className="from-primary/8 flex min-h-80 flex-col items-center justify-center gap-5 bg-radial to-transparent to-65% py-10 text-center">
       <div aria-hidden="true" className="relative my-2">
@@ -24,7 +24,7 @@ function EmptyState({
           {icon}
         </div>
       </div>
-      <div>
+      <div role="status">
         <h2 className="text-foreground text-3xl font-medium">{message}</h2>
         <p className="text-muted mt-1.5">{recommendation}</p>
       </div>
@@ -39,4 +39,4 @@ function EmptyState({
   );
 }
 
-export default EmptyState;
+export default StatusMessage;

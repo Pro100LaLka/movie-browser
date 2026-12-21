@@ -12,6 +12,8 @@ import { selectKeyCredits } from "../../utils/select";
 import MovieFacts from "./MovieFacts";
 import CollectionCard from "./CollectionCard";
 import SimilarList from "./SimilarList";
+import StatusMessage from "../StatusMessage";
+import ExclamationIcon from "../Icons/ExclamationIcon";
 
 function MovieDetails({ id }: { id: number }) {
   const movieDetailsQuery = useMovieDetailsQuery(id);
@@ -38,19 +40,15 @@ function MovieDetails({ id }: { id: number }) {
       <h1 className="text-foreground text-xl">Loading movie details...</h1>
     );
 
-  if (movieDetailsQuery.isError)
+  if (movieDetailsQuery.isLoadingError)
     return (
-      <div className="flex flex-col items-center gap-2">
-        <h1 className="text-foreground text-center text-3xl">
-          Couldn't load movie details.
-        </h1>
-        <button
-          onClick={() => movieDetailsQuery.refetch()}
-          className="bg-primary hover:bg-primary-hover active:bg-primary-active text-on-primary rounded-full px-3 py-1 text-lg"
-        >
-          Try again
-        </button>
-      </div>
+      <StatusMessage
+        icon={<ExclamationIcon />}
+        message="Couldn't load movie details"
+        recommendation="Check your connection or try again later."
+        buttonMessage="Try again"
+        buttonAction={() => movieDetailsQuery.refetch()}
+      />
     );
 
   const movieDetails = movieDetailsQuery.data;
