@@ -14,6 +14,7 @@ import CollectionCard from "./CollectionCard";
 import SimilarList from "./SimilarList";
 import StatusMessage from "../StatusMessage";
 import ExclamationIcon from "../Icons/ExclamationIcon";
+import MovieDetailsSkeleton from "./MovieDetailsSkeleton";
 
 function MovieDetails({ id }: { id: number }) {
   const movieDetailsQuery = useMovieDetailsQuery(id);
@@ -35,10 +36,7 @@ function MovieDetails({ id }: { id: number }) {
     gcTime: 1000 * 60 * 60,
   });
 
-  if (movieDetailsQuery.isPending)
-    return (
-      <h1 className="text-foreground text-xl">Loading movie details...</h1>
-    );
+  if (movieDetailsQuery.isPending) return <MovieDetailsSkeleton />;
 
   if (movieDetailsQuery.isLoadingError)
     return (
@@ -57,8 +55,6 @@ function MovieDetails({ id }: { id: number }) {
   const collection = movieDetails.belongs_to_collection;
   const cast = credits?.cast ?? [];
   const similar = similarQuery.data?.results ?? [];
-
-  console.log(movieDetails);
 
   return (
     <>
@@ -93,14 +89,14 @@ function MovieDetails({ id }: { id: number }) {
             <CollectionCard collection={collection} />
           </div>
         )}
-        {cast.length !== 0 && (
+        {(creditsQuery.isPending || cast.length > 0) && (
           <div className="col-span-2 col-start-1 mt-20">
-            <CastList cast={cast} />
+            <CastList cast={cast} isPending={creditsQuery.isPending} />
           </div>
         )}
-        {similar.length !== 0 && (
+        {(similarQuery.isPending || similar.length > 0) && (
           <div className="col-span-2 col-start-1 mt-20">
-            <SimilarList movies={similar} />
+            <SimilarList movies={similar} isPending={similarQuery.isPending} />
           </div>
         )}
       </div>

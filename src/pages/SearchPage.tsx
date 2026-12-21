@@ -1,5 +1,6 @@
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import useSearchQuery from "../hooks/useSearchQuery";
+import MovieListSkeleton from "../components/MoviesPage/MovieListSkeleton";
 import MovieList from "../components/MoviesPage/MovieList";
 import StatusMessage from "../components/StatusMessage";
 import ExclamationIcon from "../components/Icons/ExclamationIcon";
@@ -18,6 +19,8 @@ function SearchPage() {
   if (!query) return <Navigate to="/movies" replace />;
 
   function renderResults() {
+    if (searchQuery.isPending) return <MovieListSkeleton />;
+
     if (searchQuery.isLoadingError) {
       return (
         <StatusMessage
@@ -42,7 +45,7 @@ function SearchPage() {
       );
     }
 
-    return <MovieList movies={movies} isPending={searchQuery.isPending} />;
+    return <MovieList movies={movies} />;
   }
 
   return (
@@ -50,11 +53,9 @@ function SearchPage() {
       <h1 className="text-foreground mt-5 text-4xl font-medium">
         Results for "{query}"
       </h1>
-      {movies && (
-        <p className="text-muted mt-2.5">
-          {movies.length} {movies.length === 1 ? "result" : "results"}
-        </p>
-      )}
+      <p className="text-muted mt-2.5">
+        {movies?.length ?? "—"} {movies?.length === 1 ? "result" : "results"}
+      </p>
       <div className="border-border mt-10 border-t pt-6">{renderResults()}</div>
       <div className="h-10"></div>
     </>

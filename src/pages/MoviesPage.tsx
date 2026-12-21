@@ -11,6 +11,7 @@ import { GenreList } from "../components/MoviesPage/GenreList";
 import { useQuery } from "@tanstack/react-query";
 import { fetchMovieGenres } from "../api/movies";
 import type { Genre } from "../types/movies";
+import MovieListSkeleton from "../components/MoviesPage/MovieListSkeleton";
 import MovieList from "../components/MoviesPage/MovieList";
 import LoadMore from "../components/MoviesPage/LoadMore";
 import FilterPanel from "../components/MoviesPage/FilterPanel";
@@ -100,6 +101,8 @@ function MoviesPage() {
   const movieCount = moviesQuery.data?.pages[0]?.totalResults;
 
   function renderResults() {
+    if (moviesQuery.isPending) return <MovieListSkeleton rows={2} />;
+
     if (moviesQuery.isLoadingError) {
       return (
         <StatusMessage
@@ -136,7 +139,7 @@ function MoviesPage() {
       );
     }
 
-    return <MovieList movies={movies} isPending={moviesQuery.isPending} />;
+    return <MovieList movies={movies} />;
   }
 
   return (
@@ -186,14 +189,19 @@ function MoviesPage() {
         />
       </div>
       <div className="mt-6">{renderResults()}</div>
-      <div className="flex h-30 items-center justify-center">
-        <LoadMore
-          hasNextPage={moviesQuery.hasNextPage && !!movies?.length}
-          isFetchNextPageError={moviesQuery.isFetchNextPageError}
-          isFetchingNextPage={moviesQuery.isFetchingNextPage}
-          fetchNextPage={moviesQuery.fetchNextPage}
-        />
-      </div>
+      {moviesQuery.isFetchingNextPage ? (
+        <div className="my-6">
+          <MovieListSkeleton />
+        </div>
+      ) : (
+        <div className="flex h-30 items-center justify-center">
+          <LoadMore
+            hasNextPage={moviesQuery.hasNextPage && !!movies?.length}
+            isFetchNextPageError={moviesQuery.isFetchNextPageError}
+            fetchNextPage={moviesQuery.fetchNextPage}
+          />
+        </div>
+      )}
     </>
   );
 }

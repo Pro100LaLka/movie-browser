@@ -1,6 +1,6 @@
 interface LoadMoreProps {
   hasNextPage: boolean;
-  isFetchingNextPage: boolean;
+  isFetchingNextPage?: boolean;
   isFetchNextPageError?: boolean;
   fetchNextPage: () => void;
 }

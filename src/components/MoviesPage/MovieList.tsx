@@ -3,7 +3,7 @@ import MovieCard from "../MovieCard";
 
 interface MovieListProps {
   movies: MovieSummary[] | undefined;
-  isPending: boolean;
+  isPending?: boolean;
   error?: boolean;
 }
 
