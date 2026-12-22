@@ -1,3 +1,5 @@
+import MediaCardSkeleton from "../MediaCardSkeleton";
+
 function SimilarSkeleton() {
   return (
     <div role="status">
@@ -8,9 +10,7 @@ function SimilarSkeleton() {
       >
         {Array.from({ length: 5 }, (_, i) => (
           <li className="w-60 shrink-0 pb-1" key={i}>
-            <div className="skeleton aspect-2/3 rounded-lg" />
-            <div className="skeleton mt-3 h-4 w-4/5 rounded" />
-            <div className="skeleton mt-4 h-4 w-2/5 rounded" />
+            <MediaCardSkeleton />
           </li>
         ))}
       </ul>

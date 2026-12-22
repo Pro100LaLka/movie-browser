@@ -1,4 +1,4 @@
-import type { Collection } from "../../types/shared";
+import type { Collection } from "../../types/media";
 import ArrowIcon from "../Icons/ArrowIcon";
 
 interface CollectionCardProps {

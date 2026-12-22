@@ -11,8 +11,8 @@ import { GenreList } from "../components/MoviesPage/GenreList";
 import { useQuery } from "@tanstack/react-query";
 import { fetchMovieGenres } from "../api/movies";
 import type { Genre } from "../types/movies";
-import MovieListSkeleton from "../components/MoviesPage/MovieListSkeleton";
-import MovieList from "../components/MoviesPage/MovieList";
+import MediaListSkeleton from "../components/MediaListSkeleton";
+import MediaList from "../components/MediaList";
 import LoadMore from "../components/MoviesPage/LoadMore";
 import FilterPanel from "../components/MoviesPage/FilterPanel";
 import useMovieFilters from "../hooks/useMovieFilters";
@@ -101,7 +101,7 @@ function MoviesPage() {
   const movieCount = moviesQuery.data?.pages[0]?.totalResults;
 
   function renderResults() {
-    if (moviesQuery.isPending) return <MovieListSkeleton rows={2} />;
+    if (moviesQuery.isPending) return <MediaListSkeleton rows={2} />;
 
     if (moviesQuery.isLoadingError) {
       return (
@@ -139,7 +139,7 @@ function MoviesPage() {
       );
     }
 
-    return <MovieList movies={movies} />;
+    return <MediaList mediaList={movies} />;
   }
 
   return (
@@ -191,7 +191,7 @@ function MoviesPage() {
       <div className="mt-6">{renderResults()}</div>
       {moviesQuery.isFetchingNextPage ? (
         <div className="my-6">
-          <MovieListSkeleton />
+          <MediaListSkeleton />
         </div>
       ) : (
         <div className="flex h-30 items-center justify-center">

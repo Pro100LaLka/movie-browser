@@ -1,6 +1,8 @@
 import type { MovieSummary } from "./movies";
 import type { TvSummary } from "./tv";
 
+export type MediaSummary = MovieSummary | TvSummary;
+
 // -------------------- Collections --------------------
 export interface Collection {
   id: number;

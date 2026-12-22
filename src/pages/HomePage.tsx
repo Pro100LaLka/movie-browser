@@ -11,7 +11,8 @@ import {
 } from "../constants/movies";
 import SortDropdown from "../components/MoviesPage/SortDropdown";
 import { GenreList } from "../components/MoviesPage/GenreList";
-import MovieList from "../components/MoviesPage/MovieList";
+import MediaList from "../components/MediaList";
+import MediaListSkeleton from "../components/MediaListSkeleton";
 import type { Genre } from "../types/movies";
 import SelectedGenre from "../components/MoviesPage/SelectedGenre";
 import LoadMore from "../components/MoviesPage/LoadMore";
@@ -126,11 +127,8 @@ function HomePage() {
         onGenreChange={changeGenre}
       />
       <div className="mt-3">
-        <MovieList
-          movies={movies}
-          isPending={moviesQuery.isPending}
-          error={moviesQuery.isError}
-        />
+        {moviesQuery.isPending && <MediaListSkeleton />}
+        <MediaList mediaList={movies} />
       </div>
       <div className="flex h-30 items-center justify-center">
         <LoadMore

@@ -12,7 +12,7 @@ import type {
   MovieFilters,
   MoviesResponse,
 } from "../types/movies";
-import type { CreditsResponse } from "../types/shared";
+import type { CreditsResponse } from "../types/media";
 
 const apiKey = import.meta.env.VITE_TMDB_API_KEY;
 

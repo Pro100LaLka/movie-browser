@@ -3,7 +3,7 @@ import type {
   CreditsResponse,
   Crew,
   SearchResponse,
-} from "../types/shared";
+} from "../types/media";
 
 export interface Credits {
   id: number;

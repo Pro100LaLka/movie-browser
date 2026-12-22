@@ -1,7 +1,7 @@
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import useSearchQuery from "../hooks/useSearchQuery";
-import MovieListSkeleton from "../components/MoviesPage/MovieListSkeleton";
-import MovieList from "../components/MoviesPage/MovieList";
+import MediaListSkeleton from "../components/MediaListSkeleton";
+import MediaList from "../components/MediaList";
 import StatusMessage from "../components/StatusMessage";
 import ExclamationIcon from "../components/Icons/ExclamationIcon";
 import EmptySearchIcon from "../components/Icons/EmptySearchIcon";
@@ -19,7 +19,7 @@ function SearchPage() {
   if (!query) return <Navigate to="/movies" replace />;
 
   function renderResults() {
-    if (searchQuery.isPending) return <MovieListSkeleton />;
+    if (searchQuery.isPending) return <MediaListSkeleton />;
 
     if (searchQuery.isLoadingError) {
       return (
@@ -45,7 +45,7 @@ function SearchPage() {
       );
     }
 
-    return <MovieList movies={movies} />;
+    return <MediaList mediaList={movies} />;
   }
 
   return (

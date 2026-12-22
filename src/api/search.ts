@@ -1,4 +1,4 @@
-import type { SearchResponse } from "../types/shared";
+import type { SearchResponse } from "../types/media";
 
 const apiKey = import.meta.env.VITE_TMDB_API_KEY;
 

@@ -1,4 +1,4 @@
-import type { Collection } from "./shared";
+import type { Collection } from "./media";
 
 export interface Genre {
   id: number;

@@ -1,5 +1,5 @@
 import type { MovieSummary } from "../../types/movies";
-import MovieCard from "../MovieCard";
+import MediaCard from "../MediaCard";
 import HorizontalScroller from "../HorizontalScroller";
 import SimilarSkeleton from "./SimilarSkeleton";
 
@@ -19,7 +19,7 @@ function SimilarList({ movies, isPending }: SimilarListProps) {
           <ul className="mt-6 flex gap-5 px-2">
             {movies.map((movie) => (
               <li key={movie.id} className="w-60 shrink-0">
-                <MovieCard movie={movie} />
+                <MediaCard media={movie} />
               </li>
             ))}
           </ul>

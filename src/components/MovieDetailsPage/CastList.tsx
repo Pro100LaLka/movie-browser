@@ -1,4 +1,4 @@
-import type { Cast } from "../../types/shared";
+import type { Cast } from "../../types/media";
 import HorizontalScroller from "../HorizontalScroller";
 import UserIcon from "../Icons/UserIcon";
 import CastSkeleton from "./CastSkeleton";

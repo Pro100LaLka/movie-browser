@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import type { SearchMovie, SearchTV } from "../../types/shared";
+import type { SearchMovie, SearchTV } from "../../types/media";
 
 interface SearchSuggestionProps {
   result: SearchTV | SearchMovie;
