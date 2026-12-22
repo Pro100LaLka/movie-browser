@@ -1,13 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { HomeBackground } from "../components/HomePage/HeroBackground";
 import HeroMovie from "../components/HomePage/HeroMovie";
+import { DEFAULT_MOVIE_FILTERS, UNSELECTED_GENRE } from "../constants/movies";
 import {
-  DEFAULT_MOVIE_FILTERS,
-  DEFAULT_MOVIE_SORT_OPTION,
-  isMovieSort,
-  UNSELECTED_GENRE,
-  type MovieSort,
-} from "../constants/movies";
+  DEFAULT_MEDIA_SORT_OPTION,
+  isMediaSort,
+  type MediaSort,
+} from "../constants/media";
 import SortDropdown from "../components/MoviesPage/SortDropdown";
 import { GenreList } from "../components/MoviesPage/GenreList";
 import MediaList from "../components/MediaList";
@@ -26,13 +25,13 @@ function HomePage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const sortParam = searchParams.get("sort");
-  const sorting: MovieSort = isMovieSort(sortParam)
+  const sorting: MediaSort = isMediaSort(sortParam)
     ? sortParam
-    : DEFAULT_MOVIE_SORT_OPTION;
+    : DEFAULT_MEDIA_SORT_OPTION;
 
-  function changeSorting(sorting: MovieSort) {
+  function changeSorting(sorting: MediaSort) {
     setSearchParams((prev) => {
-      if (sorting === DEFAULT_MOVIE_SORT_OPTION) {
+      if (sorting === DEFAULT_MEDIA_SORT_OPTION) {
         prev.delete("sort");
       } else {
         prev.set("sort", sorting);
@@ -102,7 +101,9 @@ function HomePage() {
       </div>
       <div className="flex justify-between">
         <h2 className="text-foreground text-4xl font-medium">
-          {sorting === "trending" && "What's trending right now"}
+          {sorting === "popular" && "Popular movies"}
+          {sorting === "newest first" && "Newest movies"}
+          {sorting === "oldest first" && "Oldest movies"}
           {sorting === "most voted" && "Movies everyone knows"}
           {sorting === "highest rated" && "The highest-rated picks"}
         </h2>

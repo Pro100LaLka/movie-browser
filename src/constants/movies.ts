@@ -5,20 +5,6 @@ export const TMDB_MAX_PAGE = 500;
 export const FIRST_BATCH_PAGES = 3;
 export const NEXT_BATCH_PAGES = 2;
 
-export const MOVIE_SORT_OPTIONS = [
-  "trending",
-  "most voted",
-  "highest rated",
-] as const;
-
-export type MovieSort = (typeof MOVIE_SORT_OPTIONS)[number];
-
-export const DEFAULT_MOVIE_SORT_OPTION = MOVIE_SORT_OPTIONS[0];
-
-export function isMovieSort(value: string | null): value is MovieSort {
-  return MOVIE_SORT_OPTIONS.some((sort) => sort === value);
-}
-
 export const UNSELECTED_GENRE: Genre = {
   id: 0,
   name: "All",

@@ -1,5 +1,6 @@
-import { RUNTIME_RANGE, type MovieSort } from "../constants/movies";
-import { fetchMediaBatch } from "./media";
+import { RUNTIME_RANGE } from "../constants/movies";
+import type { MediaSort } from "../constants/media";
+import { fetchMediaBatch, setSortAndDates } from "./media";
 import type {
   MovieBatch,
   MovieDetails,
@@ -12,15 +13,10 @@ const apiKey = import.meta.env.VITE_TMDB_API_KEY;
 
 export async function fetchMovies(
   genre: number,
-  sorting: MovieSort,
+  sorting: MediaSort,
   filters: MovieFilters,
   page: number,
 ): Promise<MoviesResponse> {
-  let sortBy = "";
-  if (sorting === "trending") sortBy = "popularity.desc";
-  if (sorting === "most voted") sortBy = "vote_count.desc";
-  if (sorting === "highest rated") sortBy = "vote_average.desc";
-
   const minVotes = Math.max(
     sorting === "highest rated" ? 1000 : 0,
     filters.ratingMin > 0 ? 100 : 0,
@@ -30,15 +26,17 @@ export async function fetchMovies(
     api_key: apiKey,
     language: "en-US",
     page: String(page),
-    sort_by: sortBy,
     with_genres: genre === 0 ? "" : String(genre),
   });
 
+  setSortAndDates(
+    params,
+    sorting,
+    "primary_release_date",
+    filters.yearFrom,
+    filters.yearTo,
+  );
   if (minVotes > 0) params.set("vote_count.gte", String(minVotes));
-  if (filters.yearFrom)
-    params.set("primary_release_date.gte", `${filters.yearFrom}-01-01`);
-  if (filters.yearTo)
-    params.set("primary_release_date.lte", `${filters.yearTo}-12-31`);
   if (filters.runtimeMax < RUNTIME_RANGE.max) {
     params.set("with_runtime.lte", String(filters.runtimeMax));
     params.set("with_runtime.gte", "1");
@@ -56,7 +54,7 @@ export async function fetchMovies(
 
 export async function fetchMovieBatch(
   genre: number,
-  sorting: MovieSort,
+  sorting: MediaSort,
   filters: MovieFilters,
   startPage: number,
 ): Promise<MovieBatch> {

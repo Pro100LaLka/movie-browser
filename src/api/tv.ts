@@ -1,4 +1,4 @@
-import type { TvSort } from "../constants/tv";
+import type { MediaSort } from "../constants/media";
 import type {
   SeasonDetails,
   TvBatch,
@@ -7,18 +7,9 @@ import type {
   TvFilters,
   TvResponse,
 } from "../types/tv";
-import { fetchMediaBatch } from "./media";
+import { fetchMediaBatch, setSortAndDates } from "./media";
 
 const apiKey = import.meta.env.VITE_TMDB_API_KEY;
-
-const sortBy: Record<TvSort, string> = {
-  trending: "popularity.desc",
-  "most voted": "vote_count.desc",
-  "highest rated": "vote_average.desc",
-  "newest first": "first_air_date.desc",
-  "oldest first": "first_air_date.asc",
-  "name (A-Z)": "name.asc",
-};
 
 async function fetchTvData<T>(
   path: string,
@@ -35,27 +26,21 @@ async function fetchTvData<T>(
 
 export function fetchTvShows(
   genre: number,
-  sorting: TvSort,
+  sorting: MediaSort,
   filters: TvFilters,
   page: number,
 ): Promise<TvResponse> {
-  const params = new URLSearchParams({
-    page: String(page),
-    sort_by: sortBy[sorting],
-  });
+  const params = new URLSearchParams({ page: String(page) });
+  setSortAndDates(
+    params,
+    sorting,
+    "first_air_date",
+    filters.yearFrom,
+    filters.yearTo,
+  );
 
   if (genre) params.set("with_genres", String(genre));
   if (filters.lang) params.set("with_original_language", filters.lang);
-
-  if (filters.yearFrom)
-    params.set("first_air_date.gte", `${filters.yearFrom}-01-01`);
-  let endDate = filters.yearTo ? `${filters.yearTo}-12-31` : "";
-  if (sorting === "newest first") {
-    // Keep future premieres out of the newest releases.
-    const today = new Date().toISOString().slice(0, 10);
-    if (!endDate || endDate > today) endDate = today;
-  }
-  if (endDate) params.set("first_air_date.lte", endDate);
 
   if (filters.runtimeMax !== null) {
     params.set("with_runtime.gte", "1");
@@ -72,7 +57,7 @@ export function fetchTvShows(
 
 export function fetchTvBatch(
   genre: number,
-  sorting: TvSort,
+  sorting: MediaSort,
   filters: TvFilters,
   startPage: number,
 ): Promise<TvBatch> {

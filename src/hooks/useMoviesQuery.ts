@@ -1,11 +1,12 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { fetchMovieBatch } from "../api/movies";
-import { TMDB_MAX_PAGE, type MovieSort } from "../constants/movies";
+import { TMDB_MAX_PAGE } from "../constants/movies";
+import type { MediaSort } from "../constants/media";
 import type { MovieFilters } from "../types/movies";
 
 function useMoviesQuery(
   genreId: number,
-  sorting: MovieSort,
+  sorting: MediaSort,
   filters: MovieFilters,
   enabled: boolean,
 ) {

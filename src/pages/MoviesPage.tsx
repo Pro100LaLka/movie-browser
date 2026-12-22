@@ -1,12 +1,11 @@
 import { useSearchParams } from "react-router";
 import SortDropdown from "../components/MoviesPage/SortDropdown";
+import { FILTER_DEFAULTS, UNSELECTED_GENRE } from "../constants/movies";
 import {
-  DEFAULT_MOVIE_SORT_OPTION,
-  FILTER_DEFAULTS,
-  isMovieSort,
-  UNSELECTED_GENRE,
-  type MovieSort,
-} from "../constants/movies";
+  DEFAULT_MEDIA_SORT_OPTION,
+  isMediaSort,
+  type MediaSort,
+} from "../constants/media";
 import { GenreList } from "../components/MoviesPage/GenreList";
 import { useQuery } from "@tanstack/react-query";
 import type { Genre } from "../types/media";
@@ -26,13 +25,13 @@ function MoviesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const sortParam = searchParams.get("sort");
-  const sorting: MovieSort = isMovieSort(sortParam)
+  const sorting: MediaSort = isMediaSort(sortParam)
     ? sortParam
-    : DEFAULT_MOVIE_SORT_OPTION;
+    : DEFAULT_MEDIA_SORT_OPTION;
 
-  function changeSorting(sorting: MovieSort) {
+  function changeSorting(sorting: MediaSort) {
     setSearchParams((prev) => {
-      if (sorting === DEFAULT_MOVIE_SORT_OPTION) {
+      if (sorting === DEFAULT_MEDIA_SORT_OPTION) {
         prev.delete("sort");
       } else {
         prev.set("sort", sorting);

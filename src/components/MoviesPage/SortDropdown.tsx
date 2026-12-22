@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { MOVIE_SORT_OPTIONS, type MovieSort } from "../../constants/movies";
+import { MEDIA_SORT_OPTIONS, type MediaSort } from "../../constants/media";
 import ArrowIcon from "../Icons/ArrowIcon";
 import CheckIcon from "../Icons/CheckIcon";
 import clsx from "clsx";
 
 interface SortDropdownProps {
-  sorting: MovieSort;
-  onSortingChange: (value: MovieSort) => void;
+  sorting: MediaSort;
+  onSortingChange: (value: MediaSort) => void;
 }
 
 function SortDropdown({ sorting, onSortingChange }: SortDropdownProps) {
@@ -35,7 +35,7 @@ function SortDropdown({ sorting, onSortingChange }: SortDropdownProps) {
     };
   }, [isOpen]);
 
-  function handleOptionClick(sortOption: MovieSort) {
+  function handleOptionClick(sortOption: MediaSort) {
     onSortingChange(sortOption);
     setIsOpen(false);
   }
@@ -52,7 +52,7 @@ function SortDropdown({ sorting, onSortingChange }: SortDropdownProps) {
       </button>
       {isOpen && (
         <ul className="bg-surface border-border absolute z-10 mt-0.5 flex w-50 flex-col rounded-lg border-2">
-          {MOVIE_SORT_OPTIONS.map((sortOption) => (
+          {MEDIA_SORT_OPTIONS.map((sortOption) => (
             <li key={sortOption}>
               <button
                 onClick={() => handleOptionClick(sortOption)}

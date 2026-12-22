@@ -4,8 +4,35 @@ import {
   TMDB_MAX_PAGE,
 } from "../constants/movies";
 import type { GenreResponse, MediaBatch, MediaResponse } from "../types/media";
+import type { MediaSort } from "../constants/media";
 
 const apiKey = import.meta.env.VITE_TMDB_API_KEY;
+
+export function setSortAndDates(
+  params: URLSearchParams,
+  sorting: MediaSort,
+  dateField: "primary_release_date" | "first_air_date",
+  yearFrom: number,
+  yearTo: number,
+) {
+  const sortBy = {
+    popular: "popularity.desc",
+    "most voted": "vote_count.desc",
+    "highest rated": "vote_average.desc",
+    "newest first": `${dateField}.desc`,
+    "oldest first": `${dateField}.asc`,
+  };
+  params.set("sort_by", sortBy[sorting]);
+
+  if (yearFrom) params.set(`${dateField}.gte`, `${yearFrom}-01-01`);
+  let endDate = yearTo ? `${yearTo}-12-31` : "";
+  if (sorting === "newest first") {
+    // Exclude future releases while respecting an earlier end year.
+    const today = new Date().toISOString().slice(0, 10);
+    if (!endDate || endDate > today) endDate = today;
+  }
+  if (endDate) params.set(`${dateField}.lte`, endDate);
+}
 
 export async function fetchMediaGenres(
   mediaType: "movie" | "tv",
