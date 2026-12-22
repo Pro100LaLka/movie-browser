@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CURRENT_YEAR, FIRST_YEAR } from "../../constants/movies";
+import { CURRENT_YEAR, FIRST_YEAR } from "../../constants/media";
 import ArrowIcon from "../Icons/ArrowIcon";
 
 interface YearPickerProps {

@@ -1,4 +1,4 @@
-import { UNSELECTED_GENRE } from "../../constants/movies";
+import { UNSELECTED_GENRE } from "../../constants/media";
 import type { Genre } from "../../types/media";
 
 interface SelectedGenreProps {

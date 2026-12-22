@@ -1,4 +1,10 @@
-import type { Collection, Genre, MediaBatch, MediaResponse } from "./media";
+import type {
+  Collection,
+  Genre,
+  MediaBatch,
+  MediaFilters,
+  MediaResponse,
+} from "./media";
 
 interface MovieBase {
   backdrop_path: string;
@@ -31,10 +37,4 @@ export interface MovieDetails extends MovieBase {
   belongs_to_collection: Collection;
 }
 
-export interface MovieFilters {
-  yearFrom: number;
-  yearTo: number;
-  runtimeMax: number;
-  ratingMin: number;
-  lang: string;
-}
+export type MovieFilters = MediaFilters;

@@ -1,22 +1,23 @@
 import { useQuery } from "@tanstack/react-query";
 import { HomeBackground } from "../components/HomePage/HeroBackground";
 import HeroMovie from "../components/HomePage/HeroMovie";
-import { DEFAULT_MOVIE_FILTERS, UNSELECTED_GENRE } from "../constants/movies";
 import {
+  DEFAULT_MEDIA_FILTERS,
+  UNSELECTED_GENRE,
   DEFAULT_MEDIA_SORT_OPTION,
   isMediaSort,
   type MediaSort,
 } from "../constants/media";
-import SortDropdown from "../components/MoviesPage/SortDropdown";
-import { GenreList } from "../components/MoviesPage/GenreList";
+import SortDropdown from "../components/BrowsePage/SortDropdown";
+import { GenreList } from "../components/BrowsePage/GenreList";
 import MediaList from "../components/MediaList";
 import MediaListSkeleton from "../components/MediaListSkeleton";
 import type { Genre } from "../types/media";
-import SelectedGenre from "../components/MoviesPage/SelectedGenre";
-import LoadMore from "../components/MoviesPage/LoadMore";
+import SelectedGenre from "../components/BrowsePage/SelectedGenre";
+import LoadMore from "../components/BrowsePage/LoadMore";
 import useMovieDetailsQuery from "../hooks/useMovieDetailsQuery";
 import { useSearchParams } from "react-router";
-import useMoviesQuery from "../hooks/useMoviesQuery";
+import useMediaQuery from "../hooks/useMediaQuery";
 import { fetchMediaGenres } from "../api/media";
 
 const heroMovieNumber = 0;
@@ -41,7 +42,7 @@ function HomePage() {
   }
 
   const genresQuery = useQuery({
-    queryKey: ["genres", "movies"],
+    queryKey: ["genres", "movie"],
     queryFn: () => fetchMediaGenres("movie"),
     staleTime: 1000 * 60 * 60 * 24 * 7,
     gcTime: 1000 * 60 * 60 * 24 * 7,
@@ -71,15 +72,17 @@ function HomePage() {
     });
   }
 
-  const moviesQuery = useMoviesQuery(
+  const moviesQuery = useMediaQuery(
+    "movie",
     selectedGenre.id,
     sorting,
-    DEFAULT_MOVIE_FILTERS,
+    DEFAULT_MEDIA_FILTERS,
     !waitingForGenres,
   );
 
   const movies = moviesQuery.data?.pages.flatMap((page) => page.results);
-  const heroMovieSum = moviesQuery.data?.pages[0]?.results[heroMovieNumber];
+  const hero = movies?.[heroMovieNumber];
+  const heroMovieSum = hero && "title" in hero ? hero : undefined;
 
   const heroMovieQuery = useMovieDetailsQuery(heroMovieSum?.id);
   const heroMovieDet = heroMovieQuery.data;

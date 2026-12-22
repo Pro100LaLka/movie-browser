@@ -1,7 +1,7 @@
 import SearchIcon from "../Icons/SearchIcon";
 import { useRef, useState } from "react";
 import useDebouncedValue from "../../hooks/useDebouncedValue";
-import { MIN_SEARCH_LENGTH } from "../../constants/movies";
+import { MIN_SEARCH_LENGTH } from "../../constants/media";
 import useSearchQuery from "../../hooks/useSearchQuery";
 import SearchSuggestionsList from "./SearchSuggestionsList";
 import { useNavigate, useSearchParams } from "react-router";

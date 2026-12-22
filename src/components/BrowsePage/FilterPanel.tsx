@@ -2,35 +2,39 @@ import {
   DECADES,
   LANGUAGES,
   RATING_RANGE,
-  RUNTIME_RANGE,
-  type MovieFilter,
-} from "../../constants/movies";
-import type { MovieFilters } from "../../types/movies";
+  RUNTIME_RANGES,
+  type MediaFilter,
+} from "../../constants/media";
+import type { MediaFilters, MediaType } from "../../types/media";
 import YearPicker from "./YearPicker";
 import RangeField from "./RangeField";
 import SelectField from "./SelectField";
 
 interface FilterPanelProps {
-  filters: MovieFilters;
+  mediaType: MediaType;
+  filters: MediaFilters;
   canReset: boolean;
-  onChange: (filter: MovieFilter, value: string | number) => void;
+  onChange: (filter: MediaFilter, value: string | number) => void;
   onYearsChange: (from: number, to: number) => void;
   onReset: () => void;
 }
 
 function FilterPanel({
+  mediaType,
   filters,
   canReset,
   onChange,
   onYearsChange,
   onReset,
 }: FilterPanelProps) {
+  const range = RUNTIME_RANGES[mediaType];
+
   return (
     <div className="bg-surface border-border rounded-xl border p-5">
       <div className="flex flex-wrap items-end gap-5">
         <div>
           <p className="text-muted mb-1.5 text-xs font-medium tracking-wide uppercase">
-            Release year
+            {mediaType === "tv" ? "Premiere year" : "Release year"}
           </p>
           <div className="text-muted flex items-center gap-2">
             <YearPicker
@@ -51,13 +55,11 @@ function FilterPanel({
 
         <RangeField
           id="runtime_max"
-          label="Runtime"
-          value={filters.runtimeMax}
-          {...RUNTIME_RANGE}
-          formatValue={(v) =>
-            v >= RUNTIME_RANGE.max ? "Any" : `Up to ${v} min`
-          }
-          onCommit={(v) => onChange("runtime_max", v)}
+          label={mediaType === "tv" ? "Episode length" : "Runtime"}
+          value={filters.runtimeMax ?? range.max}
+          {...range}
+          formatValue={(v) => (v >= range.max ? "Any" : `Up to ${v} min`)}
+          onCommit={(v) => onChange("runtime_max", v === range.max ? "" : v)}
         />
         <RangeField
           id="rating_min"

@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import type { Genre } from "../../types/media";
 import HorizontalScroller from "../HorizontalScroller";
-import { UNSELECTED_GENRE } from "../../constants/movies";
+import { UNSELECTED_GENRE } from "../../constants/media";
 
 interface GenreListProps {
   genres: Genre[] | undefined;

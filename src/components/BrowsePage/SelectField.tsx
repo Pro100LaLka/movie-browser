@@ -17,7 +17,7 @@ function SelectField({
   children,
 }: SelectFieldProps) {
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+    <div className="flex min-w-40 flex-1 flex-col gap-1.5">
       <label
         htmlFor={id}
         className="text-muted text-xs font-medium tracking-wide uppercase"

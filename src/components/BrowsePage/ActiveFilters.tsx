@@ -1,16 +1,11 @@
-import {
-  LANGUAGES,
-  RUNTIME_RANGE,
-  type MovieFilter,
-} from "../../constants/movies";
-import type { Genre } from "../../types/media";
-import type { MovieFilters } from "../../types/movies";
+import { LANGUAGES, type MediaFilter } from "../../constants/media";
+import type { Genre, MediaFilters } from "../../types/media";
 
 interface ActiveFiltersProps {
   selectedGenre: Genre;
-  filters: MovieFilters;
+  filters: MediaFilters;
   onRemoveGenre: () => void;
-  onRemoveFilters: (keys: MovieFilter[]) => void;
+  onRemoveFilters: (keys: MediaFilter[]) => void;
   onClearAll: () => void;
 }
 
@@ -48,7 +43,7 @@ function ActiveFilters({
       onRemove: () => onRemoveFilters(["year_from", "year_to"]),
     });
   }
-  if (filters.runtimeMax < RUNTIME_RANGE.max) {
+  if (filters.runtimeMax !== null) {
     chips.push({
       id: "runtime",
       label: `Up to ${filters.runtimeMax} min`,

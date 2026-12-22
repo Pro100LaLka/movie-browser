@@ -1,6 +1,16 @@
 import type { MovieSummary } from "./movies";
 import type { TvSummary } from "./tv";
 
+export type MediaType = "movie" | "tv";
+
+export interface MediaFilters {
+  yearFrom: number;
+  yearTo: number;
+  runtimeMax: number | null;
+  ratingMin: number;
+  lang: string;
+}
+
 export type MediaSummary = MovieSummary | TvSummary;
 
 export interface MediaResponse<T> {

@@ -1,27 +1,35 @@
 import { useSearchParams } from "react-router";
-import SortDropdown from "../components/MoviesPage/SortDropdown";
-import { FILTER_DEFAULTS, UNSELECTED_GENRE } from "../constants/movies";
+import SortDropdown from "../components/BrowsePage/SortDropdown";
 import {
+  FILTER_DEFAULTS,
+  UNSELECTED_GENRE,
   DEFAULT_MEDIA_SORT_OPTION,
   isMediaSort,
   type MediaSort,
 } from "../constants/media";
-import { GenreList } from "../components/MoviesPage/GenreList";
+import { GenreList } from "../components/BrowsePage/GenreList";
 import { useQuery } from "@tanstack/react-query";
-import type { Genre } from "../types/media";
+import type { Genre, MediaType } from "../types/media";
 import MediaListSkeleton from "../components/MediaListSkeleton";
 import MediaList from "../components/MediaList";
-import LoadMore from "../components/MoviesPage/LoadMore";
-import FilterPanel from "../components/MoviesPage/FilterPanel";
-import useMovieFilters from "../hooks/useMovieFilters";
-import ActiveFilters from "../components/MoviesPage/ActiveFilters";
-import useMoviesQuery from "../hooks/useMoviesQuery";
+import LoadMore from "../components/BrowsePage/LoadMore";
+import FilterPanel from "../components/BrowsePage/FilterPanel";
+import useMediaFilters from "../hooks/useMediaFilters";
+import ActiveFilters from "../components/BrowsePage/ActiveFilters";
+import useMediaQuery from "../hooks/useMediaQuery";
 import StatusMessage from "../components/StatusMessage";
 import ExclamationIcon from "../components/Icons/ExclamationIcon";
 import FilterIcon from "../components/Icons/FilterIcon";
 import { fetchMediaGenres } from "../api/media";
 
-function MoviesPage() {
+interface BrowsePageProps {
+  mediaType: MediaType;
+}
+
+function BrowsePage({ mediaType }: BrowsePageProps) {
+  const title = mediaType === "tv" ? "TV Shows" : "Movies";
+  const itemName = mediaType === "tv" ? "TV show" : "movie";
+  const items = itemName + "s";
   const [searchParams, setSearchParams] = useSearchParams();
 
   const sortParam = searchParams.get("sort");
@@ -41,8 +49,8 @@ function MoviesPage() {
   }
 
   const genresQuery = useQuery({
-    queryKey: ["genres", "movies"],
-    queryFn: () => fetchMediaGenres("movie"),
+    queryKey: ["genres", mediaType],
+    queryFn: () => fetchMediaGenres(mediaType),
     staleTime: 1000 * 60 * 60 * 24 * 7,
     gcTime: 1000 * 60 * 60 * 24 * 7,
   });
@@ -78,7 +86,7 @@ function MoviesPage() {
     changeYears,
     removeFilters,
     resetFilters,
-  } = useMovieFilters();
+  } = useMediaFilters(mediaType);
 
   function clearAll() {
     setSearchParams((prev) => {
@@ -88,38 +96,39 @@ function MoviesPage() {
     });
   }
 
-  const moviesQuery = useMoviesQuery(
+  const mediaQuery = useMediaQuery(
+    mediaType,
     selectedGenre.id,
     sorting,
     filters,
     !waitingForGenres,
   );
 
-  const movies = moviesQuery.data?.pages.flatMap((page) => page.results);
+  const results = mediaQuery.data?.pages.flatMap((page) => page.results);
 
-  const movieCount = moviesQuery.data?.pages[0]?.totalResults;
+  const totalResults = mediaQuery.data?.pages[0]?.totalResults;
 
   function renderResults() {
-    if (moviesQuery.isPending) return <MediaListSkeleton rows={2} />;
+    if (mediaQuery.isPending) return <MediaListSkeleton rows={2} />;
 
-    if (moviesQuery.isLoadingError) {
+    if (mediaQuery.isLoadingError) {
       return (
         <StatusMessage
           icon={<ExclamationIcon />}
-          message="Couldn't load movies"
+          message={`Couldn't load ${items}`}
           recommendation="Check your connection and try again."
           buttonMessage="Try again"
-          buttonAction={() => moviesQuery.refetch()}
+          buttonAction={() => mediaQuery.refetch()}
         />
       );
     }
 
-    if (movies?.length === 0) {
+    if (results?.length === 0) {
       if (hasActiveFilters || selectedGenre.id !== 0) {
         return (
           <StatusMessage
             icon={<FilterIcon />}
-            message="No movies match your filters"
+            message={`No ${items} match your filters`}
             recommendation="Try a wider year range or remove a filter."
             buttonMessage="Clear filters"
             buttonAction={clearAll}
@@ -130,27 +139,27 @@ function MoviesPage() {
       return (
         <StatusMessage
           icon={<ExclamationIcon />}
-          message="No movies available"
+          message={`No ${items} available`}
           recommendation="Refresh the list or check back later."
-          buttonMessage={moviesQuery.isFetching ? "Refreshing..." : "Refresh"}
-          buttonAction={() => moviesQuery.refetch()}
+          buttonMessage={mediaQuery.isFetching ? "Refreshing..." : "Refresh"}
+          buttonAction={() => mediaQuery.refetch()}
         />
       );
     }
 
-    return <MediaList mediaList={movies} />;
+    return <MediaList mediaList={results} />;
   }
 
   return (
     <>
-      <div className="mt-6 flex justify-between">
+      <div className="mt-6 flex flex-wrap justify-between gap-4">
         <div className="flex flex-col gap-2">
-          <h1 className="text-foreground text-5xl">Movies</h1>
+          <h1 className="text-foreground text-5xl">{title}</h1>
           <p className="text-muted">
-            {movieCount === undefined
+            {totalResults === undefined
               ? "—"
-              : movieCount.toLocaleString("en-US")}{" "}
-            movies
+              : totalResults.toLocaleString("en-US")}{" "}
+            {totalResults === 1 ? itemName : items}
           </p>
         </div>
         <div className="flex items-center gap-2 self-end">
@@ -171,6 +180,7 @@ function MoviesPage() {
       </div>
       <div className="mt-2">
         <FilterPanel
+          mediaType={mediaType}
           filters={filters}
           canReset={hasActiveFilters}
           onChange={changeFilter}
@@ -188,16 +198,16 @@ function MoviesPage() {
         />
       </div>
       <div className="mt-6">{renderResults()}</div>
-      {moviesQuery.isFetchingNextPage ? (
+      {mediaQuery.isFetchingNextPage ? (
         <div className="my-6">
           <MediaListSkeleton />
         </div>
       ) : (
         <div className="flex h-30 items-center justify-center">
           <LoadMore
-            hasNextPage={moviesQuery.hasNextPage && !!movies?.length}
-            isFetchNextPageError={moviesQuery.isFetchNextPageError}
-            fetchNextPage={moviesQuery.fetchNextPage}
+            hasNextPage={mediaQuery.hasNextPage && !!results?.length}
+            isFetchNextPageError={mediaQuery.isFetchNextPageError}
+            fetchNextPage={mediaQuery.fetchNextPage}
           />
         </div>
       )}
@@ -205,4 +215,4 @@ function MoviesPage() {
   );
 }
 
-export default MoviesPage;
+export default BrowsePage;

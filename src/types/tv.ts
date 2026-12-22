@@ -1,4 +1,4 @@
-import type { Genre, MediaBatch, MediaResponse } from "./media";
+import type { Genre, MediaBatch, MediaFilters, MediaResponse } from "./media";
 
 interface TvBase {
   backdrop_path: string | null;
@@ -21,13 +21,7 @@ export interface TvSummary extends TvBase {
 export type TvResponse = MediaResponse<TvSummary>;
 export type TvBatch = MediaBatch<TvSummary>;
 
-export interface TvFilters {
-  yearFrom: number;
-  yearTo: number;
-  runtimeMax: number | null;
-  ratingMin: number;
-  lang: string;
-}
+export type TvFilters = MediaFilters;
 
 export interface TvDetails extends TvBase {
   genres: Genre[];

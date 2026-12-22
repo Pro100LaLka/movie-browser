@@ -2,9 +2,14 @@ import {
   FIRST_BATCH_PAGES,
   NEXT_BATCH_PAGES,
   TMDB_MAX_PAGE,
-} from "../constants/movies";
-import type { GenreResponse, MediaBatch, MediaResponse } from "../types/media";
-import type { MediaSort } from "../constants/media";
+  type MediaSort,
+} from "../constants/media";
+import type {
+  GenreResponse,
+  MediaBatch,
+  MediaResponse,
+  MediaType,
+} from "../types/media";
 
 const apiKey = import.meta.env.VITE_TMDB_API_KEY;
 
@@ -35,7 +40,7 @@ export function setSortAndDates(
 }
 
 export async function fetchMediaGenres(
-  mediaType: "movie" | "tv",
+  mediaType: MediaType,
 ): Promise<GenreResponse> {
   const params = new URLSearchParams({
     api_key: apiKey,

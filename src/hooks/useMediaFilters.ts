@@ -5,10 +5,10 @@ import {
   FIRST_YEAR,
   LANGUAGES,
   RATING_RANGE,
-  RUNTIME_RANGE,
-  type MovieFilter,
-} from "../constants/movies";
-import type { MovieFilters } from "../types/movies";
+  RUNTIME_RANGES,
+  type MediaFilter,
+} from "../constants/media";
+import type { MediaFilters, MediaType } from "../types/media";
 
 function readNumber(
   raw: string | null,
@@ -20,7 +20,7 @@ function readNumber(
   return Number.isFinite(n) && isValid(n) ? n : fallback;
 }
 
-function useMovieFilters() {
+function useMediaFilters(mediaType: MediaType) {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const isYear = (n: number) =>
@@ -30,10 +30,12 @@ function useMovieFilters() {
   if (yearFrom && yearTo && yearFrom > yearTo)
     [yearFrom, yearTo] = [yearTo, yearFrom];
 
-  const runtimeMax = readNumber(
+  const range = RUNTIME_RANGES[mediaType];
+  const runtime = readNumber(
     searchParams.get("runtime_max"),
-    RUNTIME_RANGE.max,
-    (n) => n >= RUNTIME_RANGE.min && n <= RUNTIME_RANGE.max,
+    range.max,
+    (n) =>
+      n >= range.min && n < range.max && (n - range.min) % range.step === 0,
   );
   const ratingMin = readNumber(
     searchParams.get("rating_min"),
@@ -43,10 +45,10 @@ function useMovieFilters() {
   const langParam = searchParams.get("lang");
   const lang = LANGUAGES.find((l) => l.code === langParam)?.code ?? "";
 
-  const filters: MovieFilters = {
+  const filters: MediaFilters = {
     yearFrom,
     yearTo,
-    runtimeMax,
+    runtimeMax: runtime === range.max ? null : runtime,
     ratingMin,
     lang,
   };
@@ -54,11 +56,11 @@ function useMovieFilters() {
   const hasActiveFilters =
     yearFrom !== 0 ||
     yearTo !== 0 ||
-    runtimeMax !== RUNTIME_RANGE.max ||
+    filters.runtimeMax !== null ||
     ratingMin !== 0 ||
     lang !== "";
 
-  function changeFilter(filter: MovieFilter, value: string | number) {
+  function changeFilter(filter: MediaFilter, value: string | number) {
     setSearchParams((prev) => {
       if (String(value) === FILTER_DEFAULTS[filter]) prev.delete(filter);
       else prev.set(filter, String(value));
@@ -76,7 +78,7 @@ function useMovieFilters() {
     });
   }
 
-  function removeFilters(keys: MovieFilter[]) {
+  function removeFilters(keys: MediaFilter[]) {
     setSearchParams((prev) => {
       for (const key of keys) prev.delete(key);
       return prev;
@@ -100,4 +102,4 @@ function useMovieFilters() {
   };
 }
 
-export default useMovieFilters;
+export default useMediaFilters;

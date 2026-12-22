@@ -1,4 +1,3 @@
-import { RUNTIME_RANGE } from "../constants/movies";
 import type { MediaSort } from "../constants/media";
 import { fetchMediaBatch, setSortAndDates } from "./media";
 import type {
@@ -37,7 +36,7 @@ export async function fetchMovies(
     filters.yearTo,
   );
   if (minVotes > 0) params.set("vote_count.gte", String(minVotes));
-  if (filters.runtimeMax < RUNTIME_RANGE.max) {
+  if (filters.runtimeMax !== null) {
     params.set("with_runtime.lte", String(filters.runtimeMax));
     params.set("with_runtime.gte", "1");
   }

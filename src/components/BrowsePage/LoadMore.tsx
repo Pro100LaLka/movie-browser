@@ -14,13 +14,13 @@ function LoadMore({
   if (!hasNextPage) return null;
 
   if (isFetchingNextPage)
-    return <p className="text-foreground text-xl">Loading more movies...</p>;
+    return <p className="text-foreground text-xl">Loading more...</p>;
 
   return (
     <>
       {isFetchNextPageError && (
         <p role="alert" className="text-muted mr-4">
-          Couldn't load more movies.
+          Couldn't load more results.
         </p>
       )}
       <button

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { selectSearchMediaType } from "../utils/select";
 import { fetchSearchResults } from "../api/search";
-import { MIN_SEARCH_LENGTH } from "../constants/movies";
+import { MIN_SEARCH_LENGTH } from "../constants/media";
 
 function useSearchQuery(query: string, minLength = MIN_SEARCH_LENGTH) {
   return useQuery({
