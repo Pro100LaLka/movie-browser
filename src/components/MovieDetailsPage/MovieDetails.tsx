@@ -12,6 +12,9 @@ import { selectKeyCredits } from "../../utils/select";
 import MovieFacts from "./MovieFacts";
 import CollectionCard from "./CollectionCard";
 import SimilarList from "./SimilarList";
+import StatusMessage from "../StatusMessage";
+import ExclamationIcon from "../Icons/ExclamationIcon";
+import MovieDetailsSkeleton from "./MovieDetailsSkeleton";
 
 function MovieDetails({ id }: { id: number }) {
   const movieDetailsQuery = useMovieDetailsQuery(id);
@@ -33,24 +36,17 @@ function MovieDetails({ id }: { id: number }) {
     gcTime: 1000 * 60 * 60,
   });
 
-  if (movieDetailsQuery.isPending)
-    return (
-      <h1 className="text-foreground text-xl">Loading movie details...</h1>
-    );
+  if (movieDetailsQuery.isPending) return <MovieDetailsSkeleton />;
 
-  if (movieDetailsQuery.isError)
+  if (movieDetailsQuery.isLoadingError)
     return (
-      <div className="flex flex-col items-center gap-2">
-        <h1 className="text-foreground text-center text-3xl">
-          Couldn't load movie details.
-        </h1>
-        <button
-          onClick={() => movieDetailsQuery.refetch()}
-          className="bg-primary hover:bg-primary-hover active:bg-primary-active text-on-primary rounded-full px-3 py-1 text-lg"
-        >
-          Try again
-        </button>
-      </div>
+      <StatusMessage
+        icon={<ExclamationIcon />}
+        message="Couldn't load movie details"
+        recommendation="Check your connection or try again later."
+        buttonMessage="Try again"
+        buttonAction={() => movieDetailsQuery.refetch()}
+      />
     );
 
   const movieDetails = movieDetailsQuery.data;
@@ -59,8 +55,6 @@ function MovieDetails({ id }: { id: number }) {
   const collection = movieDetails.belongs_to_collection;
   const cast = credits?.cast ?? [];
   const similar = similarQuery.data?.results ?? [];
-
-  console.log(movieDetails);
 
   return (
     <>
@@ -95,14 +89,14 @@ function MovieDetails({ id }: { id: number }) {
             <CollectionCard collection={collection} />
           </div>
         )}
-        {cast.length !== 0 && (
+        {(creditsQuery.isPending || cast.length > 0) && (
           <div className="col-span-2 col-start-1 mt-20">
-            <CastList cast={cast} />
+            <CastList cast={cast} isPending={creditsQuery.isPending} />
           </div>
         )}
-        {similar.length !== 0 && (
+        {(similarQuery.isPending || similar.length > 0) && (
           <div className="col-span-2 col-start-1 mt-20">
-            <SimilarList movies={similar} />
+            <SimilarList movies={similar} isPending={similarQuery.isPending} />
           </div>
         )}
       </div>

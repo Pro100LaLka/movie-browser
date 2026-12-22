@@ -1,5 +1,5 @@
 import SearchIcon from "../Icons/SearchIcon";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import useDebouncedValue from "../../hooks/useDebouncedValue";
 import { MIN_SEARCH_LENGTH } from "../../constants/movies";
 import useSearchQuery from "../../hooks/useSearchQuery";
@@ -16,9 +16,16 @@ function Search() {
 
   const searchQuery = useSearchQuery(debouncedQuery);
 
+  const searchRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
-  function handleEnter(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key !== "Enter") return;
+
+  function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    handleSearch();
+  }
+
+  function handleSearch() {
+    searchRef.current?.blur();
     navigate(`/search?${new URLSearchParams({ q: query.trim() })}`);
   }
 
@@ -32,16 +39,18 @@ function Search() {
     >
       <label className="bg-background/80 text-foreground border-border has-focus:outline-primary flex min-w-100 cursor-text items-center gap-4 rounded-lg border px-4 py-2.5 has-focus:outline-2">
         <SearchIcon />
-        <input
-          className="placeholder:text-muted w-full focus:outline-none"
-          placeholder="Search for movies, TV shows..."
-          type="text"
-          name="search-bar"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={handleEnter}
-          autoComplete="off"
-        />
+        <form onSubmit={handleSubmit}>
+          <input
+            className="placeholder:text-muted w-full focus:outline-none"
+            placeholder="Search for movies, TV shows..."
+            type="text"
+            name="search-bar"
+            ref={searchRef}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            autoComplete="off"
+          />
+        </form>
       </label>
       {focused && debouncedQuery.length >= MIN_SEARCH_LENGTH && (
         <SearchSuggestionsList
@@ -51,6 +60,7 @@ function Search() {
           results={searchQuery.data?.results}
           setFocused={setFocused}
           refetch={searchQuery.refetch}
+          onSearch={handleSearch}
         />
       )}
     </div>

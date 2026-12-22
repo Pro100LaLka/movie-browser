@@ -4,7 +4,6 @@ import LoadingDotsIcon from "../Icons/LoadingDotsIcon";
 import type { SearchMovie, SearchTV } from "../../types/shared";
 import SearchSuggestion from "./SearchSuggestion";
 import SearchIcon from "../Icons/SearchIcon";
-import { Link } from "react-router";
 
 interface SearchSuggestionsListProps {
   query: string;
@@ -13,6 +12,7 @@ interface SearchSuggestionsListProps {
   results: (SearchMovie | SearchTV)[] | undefined;
   setFocused: (isFocused: boolean) => void;
   refetch: () => void;
+  onSearch: () => void;
 }
 
 function SearchSuggestionsList({
@@ -22,6 +22,7 @@ function SearchSuggestionsList({
   results,
   setFocused,
   refetch,
+  onSearch,
 }: SearchSuggestionsListProps) {
   return (
     <ul
@@ -76,12 +77,12 @@ function SearchSuggestionsList({
                 <SearchIcon />
                 <span className="text-base">See all results for "{query}"</span>
               </p>
-              <Link
-                to={`/search?${new URLSearchParams({ q: query.trim() })}`}
+              <button
+                onClick={onSearch}
                 className="bg-surface-hover/50 hover:bg-surface-hover active:bg-surface-active border-border rounded-lg border-2 px-3 py-1"
               >
                 Enter
-              </Link>
+              </button>
             </li>
           </>
         ))}

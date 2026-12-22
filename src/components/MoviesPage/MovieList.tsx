@@ -1,10 +1,10 @@
 import type { MovieSummary } from "../../types/movies";
-import MovieCard from "./MovieCard";
+import MovieCard from "../MovieCard";
 
 interface MovieListProps {
   movies: MovieSummary[] | undefined;
-  isPending: boolean;
-  error: boolean;
+  isPending?: boolean;
+  error?: boolean;
 }
 
 function MovieList({ movies, isPending, error }: MovieListProps) {
