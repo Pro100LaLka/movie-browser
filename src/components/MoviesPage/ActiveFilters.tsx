@@ -3,7 +3,8 @@ import {
   RUNTIME_RANGE,
   type MovieFilter,
 } from "../../constants/movies";
-import type { Genre, MovieFilters } from "../../types/movies";
+import type { Genre } from "../../types/media";
+import type { MovieFilters } from "../../types/movies";
 
 interface ActiveFiltersProps {
   selectedGenre: Genre;

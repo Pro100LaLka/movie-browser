@@ -14,10 +14,12 @@ function SearchSuggestion({ result, setFocused }: SearchSuggestionProps) {
       className="hover:bg-surface-hover hover:border-l-primary line-clamp-2 flex items-center gap-4 rounded-md border-l-6 border-l-transparent px-3 py-1.5"
     >
       <div className="aspect-2/3 w-13 overflow-hidden rounded-lg">
-        <img
-          src={`https://image.tmdb.org/t/p/w185${result.poster_path}`}
-          alt=""
-        />
+          {result.poster_path && (
+            <img
+              src={`https://image.tmdb.org/t/p/w185${result.poster_path}`}
+              alt=""
+            />
+          )}
       </div>
       {result.media_type === "movie" && (
         <div>

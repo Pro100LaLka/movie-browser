@@ -1,13 +1,4 @@
-import type { Collection } from "./media";
-
-export interface Genre {
-  id: number;
-  name: string;
-}
-
-export interface GenreResponse {
-  genres: Genre[];
-}
+import type { Collection, Genre, MediaBatch, MediaResponse } from "./media";
 
 interface MovieBase {
   backdrop_path: string;
@@ -25,19 +16,8 @@ export interface MovieSummary extends MovieBase {
   genre_ids: number[];
 }
 
-export interface MoviesResponse {
-  page: number;
-  results: MovieSummary[];
-  total_pages: number;
-  total_results: number;
-}
-
-export interface MovieBatch {
-  results: MovieSummary[];
-  endPage: number;
-  totalPages: number;
-  totalResults: number;
-}
+export type MoviesResponse = MediaResponse<MovieSummary>;
+export type MovieBatch = MediaBatch<MovieSummary>;
 
 export interface MovieDetails extends MovieBase {
   genres: Genre[];

@@ -1,4 +1,5 @@
-import type { Genre, MovieFilters } from "../types/movies";
+import type { Genre } from "../types/media";
+import type { MovieFilters } from "../types/movies";
 
 export const TMDB_MAX_PAGE = 500;
 export const FIRST_BATCH_PAGES = 3;

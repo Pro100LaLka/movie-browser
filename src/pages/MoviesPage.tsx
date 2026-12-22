@@ -9,8 +9,7 @@ import {
 } from "../constants/movies";
 import { GenreList } from "../components/MoviesPage/GenreList";
 import { useQuery } from "@tanstack/react-query";
-import { fetchMovieGenres } from "../api/movies";
-import type { Genre } from "../types/movies";
+import type { Genre } from "../types/media";
 import MediaListSkeleton from "../components/MediaListSkeleton";
 import MediaList from "../components/MediaList";
 import LoadMore from "../components/MoviesPage/LoadMore";
@@ -21,6 +20,7 @@ import useMoviesQuery from "../hooks/useMoviesQuery";
 import StatusMessage from "../components/StatusMessage";
 import ExclamationIcon from "../components/Icons/ExclamationIcon";
 import FilterIcon from "../components/Icons/FilterIcon";
+import { fetchMediaGenres } from "../api/media";
 
 function MoviesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -43,7 +43,7 @@ function MoviesPage() {
 
   const genresQuery = useQuery({
     queryKey: ["genres", "movies"],
-    queryFn: fetchMovieGenres,
+    queryFn: () => fetchMediaGenres("movie"),
     staleTime: 1000 * 60 * 60 * 24 * 7,
     gcTime: 1000 * 60 * 60 * 24 * 7,
   });

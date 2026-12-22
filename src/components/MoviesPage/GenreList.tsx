@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import type { Genre } from "../../types/movies";
+import type { Genre } from "../../types/media";
 import HorizontalScroller from "../HorizontalScroller";
 import { UNSELECTED_GENRE } from "../../constants/movies";
 

@@ -3,6 +3,29 @@ import type { TvSummary } from "./tv";
 
 export type MediaSummary = MovieSummary | TvSummary;
 
+export interface MediaResponse<T> {
+  page: number;
+  results: T[];
+  total_pages: number;
+  total_results: number;
+}
+
+export interface MediaBatch<T> {
+  results: T[];
+  endPage: number;
+  totalPages: number;
+  totalResults: number;
+}
+
+export interface Genre {
+  id: number;
+  name: string;
+}
+
+export interface GenreResponse {
+  genres: Genre[];
+}
+
 // -------------------- Collections --------------------
 export interface Collection {
   id: number;

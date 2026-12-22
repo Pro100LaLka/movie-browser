@@ -1,5 +1,5 @@
 import { UNSELECTED_GENRE } from "../../constants/movies";
-import type { Genre } from "../../types/movies";
+import type { Genre } from "../../types/media";
 
 interface SelectedGenreProps {
   selectedGenre: Genre | undefined;

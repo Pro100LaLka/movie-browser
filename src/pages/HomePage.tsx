@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { HomeBackground } from "../components/HomePage/HeroBackground";
-import { fetchMovieGenres } from "../api/movies";
 import HeroMovie from "../components/HomePage/HeroMovie";
 import {
   DEFAULT_MOVIE_FILTERS,
@@ -13,12 +12,13 @@ import SortDropdown from "../components/MoviesPage/SortDropdown";
 import { GenreList } from "../components/MoviesPage/GenreList";
 import MediaList from "../components/MediaList";
 import MediaListSkeleton from "../components/MediaListSkeleton";
-import type { Genre } from "../types/movies";
+import type { Genre } from "../types/media";
 import SelectedGenre from "../components/MoviesPage/SelectedGenre";
 import LoadMore from "../components/MoviesPage/LoadMore";
 import useMovieDetailsQuery from "../hooks/useMovieDetailsQuery";
 import { useSearchParams } from "react-router";
 import useMoviesQuery from "../hooks/useMoviesQuery";
+import { fetchMediaGenres } from "../api/media";
 
 const heroMovieNumber = 0;
 
@@ -43,7 +43,7 @@ function HomePage() {
 
   const genresQuery = useQuery({
     queryKey: ["genres", "movies"],
-    queryFn: fetchMovieGenres,
+    queryFn: () => fetchMediaGenres("movie"),
     staleTime: 1000 * 60 * 60 * 24 * 7,
     gcTime: 1000 * 60 * 60 * 24 * 7,
   });
