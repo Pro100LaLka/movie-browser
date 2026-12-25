@@ -12,7 +12,7 @@ function DetailsPage({ mediaType }: { mediaType: MediaType }) {
     return <NotFoundPage />;
 
   return mediaType === "movie" ? (
-    <MovieDetails id={mediaId} />
+    <MovieDetails key={mediaId} id={mediaId} />
   ) : (
     <TvDetails key={mediaId} id={mediaId} />
   );

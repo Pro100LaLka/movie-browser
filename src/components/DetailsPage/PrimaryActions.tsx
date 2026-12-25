@@ -11,10 +11,11 @@ import ShareIcon from "../Icons/ShareIcon";
 
 interface PrimaryActionsProps {
   media: MovieDetails | TvDetails;
+  posterPath?: string;
   episode?: EpisodeSelection;
 }
 
-function PrimaryActions({ media, episode }: PrimaryActionsProps) {
+function PrimaryActions({ media, posterPath, episode }: PrimaryActionsProps) {
   const mediaType = "title" in media ? "movie" : "tv";
   const imdbId = "title" in media ? media.imdb_id : media.external_ids?.imdb_id;
   const videos = media.videos?.results ?? [];
@@ -49,7 +50,7 @@ function PrimaryActions({ media, episode }: PrimaryActionsProps) {
     <div id="primary-actions" className="flex w-full flex-wrap gap-3">
       {watchMenu}
       {watchMenu && (
-        <StickyWatchBar key={media.id} media={media}>
+        <StickyWatchBar key={media.id} media={media} posterPath={posterPath}>
           {watchMenu}
         </StickyWatchBar>
       )}

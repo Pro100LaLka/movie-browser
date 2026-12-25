@@ -68,7 +68,8 @@ export async function fetchMovieDetails(
 ): Promise<MovieDetails> {
   const params = new URLSearchParams({
     api_key: apiKey,
-    append_to_response: "videos",
+    append_to_response: "videos,images",
+    include_image_language: "en,null",
   });
 
   const response = await fetch(

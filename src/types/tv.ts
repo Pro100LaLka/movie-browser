@@ -2,6 +2,7 @@ import type {
   Genre,
   MediaBatch,
   MediaFilters,
+  MediaImages,
   MediaResponse,
   MediaVideo,
 } from "./media";
@@ -30,6 +31,7 @@ export type TvBatch = MediaBatch<TvSummary>;
 export type TvFilters = MediaFilters;
 
 export interface TvDetails extends TvBase {
+  images?: MediaImages;
   external_ids: { imdb_id: string | null };
   videos: { results: MediaVideo[] };
   genres: Genre[];

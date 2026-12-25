@@ -3,6 +3,10 @@ import type { TvSummary } from "./tv";
 
 export type MediaType = "movie" | "tv";
 
+export interface MediaImages {
+  posters: { file_path: string }[];
+}
+
 export interface MediaFilters {
   yearFrom: number;
   yearTo: number;

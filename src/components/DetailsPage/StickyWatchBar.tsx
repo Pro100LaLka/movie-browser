@@ -6,6 +6,7 @@ import { formatMovieLength } from "../../utils/format";
 
 interface StickyWatchBarProps {
   media: MovieDetails | TvDetails;
+  posterPath?: string;
   children: ReactNode;
 }
 
@@ -37,6 +38,7 @@ function getMetadata(media: MovieDetails | TvDetails) {
 
 export default function StickyWatchBar({
   media,
+  posterPath,
   children,
 }: StickyWatchBarProps) {
   const [top, setTop] = useState(0);
@@ -80,10 +82,10 @@ export default function StickyWatchBar({
       )}
     >
       <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:gap-4">
-        {media.poster_path && (
+        {posterPath && (
           <img
             className="hidden h-15 w-10 rounded-md object-cover sm:block"
-            src={`https://image.tmdb.org/t/p/w500${media.poster_path}`}
+            src={`https://image.tmdb.org/t/p/w500${posterPath}`}
             alt=""
           />
         )}

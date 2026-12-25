@@ -1,4 +1,5 @@
 import useEpisodeSelection from "../../../hooks/useEpisodeSelection";
+import usePosters from "../../../hooks/usePosters";
 import EpisodeRatings from "./EpisodeRatings";
 import EpisodePicker from "./EpisodePicker";
 import { useQuery } from "@tanstack/react-query";
@@ -28,6 +29,7 @@ function TvDetails({ id }: { id: number }) {
     gcTime: 1000 * 60 * 60,
   });
 
+  const poster = usePosters("tv", id, tvQuery.data);
   const creditsQuery = useQuery({
     queryKey: ["tv", "credits", id],
     queryFn: () => fetchTvCredits(id),
@@ -76,7 +78,7 @@ function TvDetails({ id }: { id: number }) {
       </div>
       <div className="mx-auto mt-10 grid max-w-7xl gap-x-10 gap-y-10 pb-20 md:grid-cols-[30%_minmax(0,1fr)] xl:grid-cols-[350px_minmax(0,1fr)] xl:gap-x-15">
         <div className="mx-auto flex w-full max-w-[350px] flex-col gap-5">
-          {show.poster_path && <Poster poster_path={show.poster_path} />}
+          <Poster {...poster} title={show.name} />
           <RatingCard
             voteAverage={show.vote_average}
             voteCount={show.vote_count}
@@ -94,7 +96,11 @@ function TvDetails({ id }: { id: number }) {
             />
           )}
           <div className="mt-6">
-            <PrimaryActions media={show} episode={episode} />
+            <PrimaryActions
+              media={show}
+              posterPath={poster.path}
+              episode={episode}
+            />
           </div>
           <TvFacts show={show} />
         </div>

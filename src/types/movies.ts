@@ -3,6 +3,7 @@ import type {
   Genre,
   MediaBatch,
   MediaFilters,
+  MediaImages,
   MediaResponse,
   MediaVideo,
 } from "./media";
@@ -27,6 +28,7 @@ export type MoviesResponse = MediaResponse<MovieSummary>;
 export type MovieBatch = MediaBatch<MovieSummary>;
 
 export interface MovieDetails extends MovieBase {
+  images?: MediaImages;
   original_title: string;
   videos: { results: MediaVideo[] };
   genres: Genre[];
