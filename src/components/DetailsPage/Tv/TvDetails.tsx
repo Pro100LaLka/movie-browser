@@ -79,6 +79,7 @@ function TvDetails({ id }: { id: number }) {
           <TvHeading show={show} />
           <div className="mt-6">
             <PrimaryActions
+              id={id}
               mediaType="tv"
               imdbId={show.external_ids?.imdb_id}
               videos={show.videos?.results}

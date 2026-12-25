@@ -80,6 +80,7 @@ function MovieDetails({ id }: { id: number }) {
           <MovieHeading movieDetails={movieDetails} />
           <div className="mt-6">
             <PrimaryActions
+              id={id}
               mediaType="movie"
               imdbId={movieDetails.imdb_id}
               videos={movieDetails.videos?.results}
