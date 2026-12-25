@@ -1,4 +1,5 @@
 import { HttpError } from "./HttpError";
+import type { RecommendationsResponse } from "../types/media";
 import type { MediaSort } from "../constants/media";
 import type {
   SeasonDetails,
@@ -68,7 +69,10 @@ export function fetchTvBatch(
 }
 
 export function fetchTvDetails(seriesId: number): Promise<TvDetails> {
-  return fetchTvData(`tv/${seriesId}`);
+  const params = new URLSearchParams({
+    append_to_response: "external_ids,videos",
+  });
+  return fetchTvData(`tv/${seriesId}`, params);
 }
 
 export function fetchTvCredits(seriesId: number): Promise<TvCreditsResponse> {
@@ -76,7 +80,9 @@ export function fetchTvCredits(seriesId: number): Promise<TvCreditsResponse> {
   return fetchTvData(`tv/${seriesId}/aggregate_credits`);
 }
 
-export function fetchSimilarTvShows(seriesId: number): Promise<TvResponse> {
+export function fetchSimilarTvShows(
+  seriesId: number,
+): Promise<RecommendationsResponse> {
   return fetchTvData(`tv/${seriesId}/recommendations`);
 }
 

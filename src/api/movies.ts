@@ -7,7 +7,7 @@ import type {
   MovieFilters,
   MoviesResponse,
 } from "../types/movies";
-import type { CreditsResponse } from "../types/media";
+import type { CreditsResponse, RecommendationsResponse } from "../types/media";
 
 const apiKey = import.meta.env.VITE_TMDB_API_KEY;
 
@@ -68,6 +68,7 @@ export async function fetchMovieDetails(
 ): Promise<MovieDetails> {
   const params = new URLSearchParams({
     api_key: apiKey,
+    append_to_response: "videos",
   });
 
   const response = await fetch(
@@ -91,7 +92,7 @@ export async function fetchCredits(movieId: number): Promise<CreditsResponse> {
 
 export async function fetchSimilarMovies(
   movieId: number,
-): Promise<MoviesResponse> {
+): Promise<RecommendationsResponse> {
   const params = new URLSearchParams({
     api_key: apiKey,
   });

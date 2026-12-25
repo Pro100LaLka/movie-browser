@@ -1,4 +1,10 @@
-import type { Genre, MediaBatch, MediaFilters, MediaResponse } from "./media";
+import type {
+  Genre,
+  MediaBatch,
+  MediaFilters,
+  MediaResponse,
+  MediaVideo,
+} from "./media";
 
 interface TvBase {
   backdrop_path: string | null;
@@ -24,6 +30,8 @@ export type TvBatch = MediaBatch<TvSummary>;
 export type TvFilters = MediaFilters;
 
 export interface TvDetails extends TvBase {
+  external_ids: { imdb_id: string | null };
+  videos: { results: MediaVideo[] };
   genres: Genre[];
   tagline: string | null;
   status: string;

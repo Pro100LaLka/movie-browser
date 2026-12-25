@@ -79,7 +79,10 @@ function MovieDetails({ id }: { id: number }) {
         <div className="col-span-1 col-start-2">
           <MovieHeading movieDetails={movieDetails} />
           <div className="mt-6">
-            <PrimaryActions imdbId={movieDetails.imdb_id} />
+            <PrimaryActions
+              imdbId={movieDetails.imdb_id}
+              videos={movieDetails.videos?.results}
+            />
           </div>
           <div className="mt-8">
             <MovieFacts credits={credits} movieDetails={movieDetails} />
@@ -98,7 +101,10 @@ function MovieDetails({ id }: { id: number }) {
         )}
         {(similarQuery.isPending || similar.length > 0) && (
           <div className="col-span-2 col-start-1 mt-20">
-            <SimilarList movies={similar} isPending={similarQuery.isPending} />
+            <SimilarList
+              mediaList={similar}
+              isPending={similarQuery.isPending}
+            />
           </div>
         )}
       </div>

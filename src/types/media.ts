@@ -12,6 +12,7 @@ export interface MediaFilters {
 }
 
 export type MediaSummary = MovieSummary | TvSummary;
+export type RecommendationsResponse = MediaResponse<MediaSummary>;
 
 export interface MediaResponse<T> {
   page: number;
@@ -25,6 +26,13 @@ export interface MediaBatch<T> {
   endPage: number;
   totalPages: number;
   totalResults: number;
+}
+
+export interface MediaVideo {
+  site: string;
+  type: string;
+  key: string;
+  official: boolean;
 }
 
 export interface Genre {

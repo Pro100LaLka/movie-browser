@@ -1,10 +1,11 @@
 import type { Cast } from "../../types/media";
+import type { TvCast } from "../../types/tv";
 import HorizontalScroller from "../HorizontalScroller";
 import UserIcon from "../Icons/UserIcon";
 import CastSkeleton from "./CastSkeleton";
 
 interface CastListProps {
-  cast: Cast[];
+  cast: Cast[] | TvCast[];
   isPending: boolean;
 }
 
@@ -35,8 +36,13 @@ function CastList({ cast, isPending }: CastListProps) {
                 <h3 className="text-foreground mt-3 text-center text-lg">
                   {actor.name}
                 </h3>
-                <p className="text-muted text-center text-balance">
-                  {actor.character}
+                <p className="text-muted line-clamp-2 text-center text-balance">
+                  {"roles" in actor
+                    ? actor.roles
+                        .map((role) => role.character)
+                        .filter(Boolean)
+                        .join(", ")
+                    : actor.character}
                 </p>
               </li>
             ))}

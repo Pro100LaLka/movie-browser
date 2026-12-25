@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { MediaVideo } from "../../types/media";
 import BookmarkIcon from "../Icons/BookmarkIcon";
 import ImdbLogo from "../Icons/ImdbLogo";
 import PlayIcon from "../Icons/PlayIcon";
@@ -5,20 +7,47 @@ import RedirectIcon from "../Icons/RedirectIcon";
 import ShareIcon from "../Icons/ShareIcon";
 
 interface PrimaryActionsProps {
-  imdbId: string;
+  imdbId: string | null;
+  isTv?: boolean;
+  videos?: MediaVideo[];
 }
 
-function PrimaryActions({ imdbId }: PrimaryActionsProps) {
+function PrimaryActions({ imdbId, isTv, videos = [] }: PrimaryActionsProps) {
+  const [copied, setCopied] = useState(false);
+  const trailers = videos.filter(
+    (video) =>
+      video.site === "YouTube" && video.type === "Trailer" && video.key,
+  );
+  const trailer = trailers.find((video) => video.official) ?? trailers[0];
+
+  async function shareLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+    } catch {
+      window.prompt("Copy this link", window.location.href);
+    }
+  }
+
   return (
-    <div className="flex w-full gap-x-3">
-      <button className="text-on-primary hover:bg-primary-hover bg-primary active:bg-primary-active outline-primary flex cursor-pointer items-center justify-center gap-4 rounded-lg border border-transparent px-5 py-2.5 font-semibold outline-offset-3 focus-visible:outline-2">
-        <PlayIcon />
-        Watch trailer
-      </button>
-      <button className="text-foreground hover:bg-surface border-border hover:border-border-hover active:bg-surface-hover active:border-border-active outline-primary flex cursor-pointer items-center justify-center gap-4 rounded-lg border-2 px-5 py-2.5 font-semibold outline-offset-3 focus-visible:outline-2">
-        <BookmarkIcon />
-        Add to watchlist
-      </button>
+    <div className="flex w-full flex-wrap gap-3">
+      {trailer && (
+        <a
+          href={`https://www.youtube.com/watch?v=${trailer.key}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-on-primary hover:bg-primary-hover bg-primary active:bg-primary-active outline-primary flex items-center justify-center gap-4 rounded-lg border border-transparent px-5 py-2.5 font-semibold outline-offset-3 focus-visible:outline-2"
+        >
+          <PlayIcon />
+          Watch trailer
+        </a>
+      )}
+      {!isTv && (
+        <button className="text-foreground hover:bg-surface border-border hover:border-border-hover active:bg-surface-hover active:border-border-active outline-primary flex cursor-pointer items-center justify-center gap-4 rounded-lg border-2 px-5 py-2.5 font-semibold outline-offset-3 focus-visible:outline-2">
+          <BookmarkIcon />
+          Add to watchlist
+        </button>
+      )}
 
       {imdbId && (
         <a
@@ -31,9 +60,13 @@ function PrimaryActions({ imdbId }: PrimaryActionsProps) {
           <RedirectIcon />
         </a>
       )}
-      <button className="text-foreground hover:bg-surface border-border hover:border-border-hover active:bg-surface-hover active:border-border-active outline-primary flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-5 py-2.5 outline-offset-3 focus-visible:outline-2">
+      <button
+        onClick={shareLink}
+        onBlur={() => setCopied(false)}
+        className="text-foreground hover:bg-surface border-border hover:border-border-hover active:bg-surface-hover active:border-border-active outline-primary flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-5 py-2.5 outline-offset-3 focus-visible:outline-2"
+      >
         <ShareIcon />
-        Share
+        {copied ? "Link copied" : "Share"}
       </button>
     </div>
   );

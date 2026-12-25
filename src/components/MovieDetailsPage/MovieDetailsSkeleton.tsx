@@ -1,14 +1,16 @@
-function MovieDetailsSkeleton() {
+function MovieDetailsSkeleton({ isTv }: { isTv?: boolean }) {
   return (
     <div role="status">
-      <span className="sr-only">Loading movie details...</span>
+      <span className="sr-only">
+        Loading {isTv ? "TV show" : "movie"} details...
+      </span>
       <div aria-hidden="true">
         <div className="mt-5 flex h-5 items-center gap-2">
           <div className="skeleton h-3 w-12 rounded" />
           <div className="skeleton h-3 w-36 rounded" />
         </div>
 
-        <div className="mx-auto mt-10 grid max-w-7xl grid-cols-[350px_1fr] gap-x-15">
+        <div className="mx-auto mt-10 grid max-w-7xl gap-10 md:grid-cols-[30%_minmax(0,1fr)] xl:grid-cols-[350px_minmax(0,1fr)] xl:gap-x-15">
           <div className="flex flex-col gap-5">
             <div className="skeleton aspect-2/3 rounded-2xl" />
             <div className="skeleton h-18 rounded-xl" />
@@ -30,14 +32,20 @@ function MovieDetailsSkeleton() {
               <div className="skeleton h-4 w-3/5 rounded" />
             </div>
 
-            <div className="mt-7 flex gap-3">
+            <div className="mt-7 flex gap-3 overflow-hidden">
               <div className="skeleton h-13 w-48 rounded-lg" />
-              <div className="skeleton h-13 w-56 rounded-lg" />
+              {!isTv && <div className="skeleton h-13 w-56 rounded-lg" />}
               <div className="skeleton h-13 w-48 rounded-lg" />
               <div className="skeleton h-13 w-32 rounded-lg" />
             </div>
 
-            <div className="border-border mt-8 grid grid-cols-3 gap-y-5 border-y py-5">
+            <div
+              className={
+                isTv
+                  ? "border-border mt-8 grid grid-cols-3 gap-y-8 rounded-xl border p-6"
+                  : "border-border mt-8 grid grid-cols-3 gap-y-5 border-y py-5"
+              }
+            >
               {Array.from({ length: 6 }, (_, index) => (
                 <div key={index}>
                   <div className="skeleton h-3 w-1/3 rounded" />
@@ -45,6 +53,7 @@ function MovieDetailsSkeleton() {
                 </div>
               ))}
             </div>
+            {isTv && <div className="skeleton mt-8 h-32 rounded-xl" />}
           </div>
         </div>
       </div>

@@ -1,14 +1,14 @@
-import type { MovieSummary } from "../../types/movies";
+import type { MediaSummary } from "../../types/media";
 import MediaCard from "../MediaCard";
 import HorizontalScroller from "../HorizontalScroller";
 import SimilarSkeleton from "./SimilarSkeleton";
 
 interface SimilarListProps {
   isPending: boolean;
-  movies: MovieSummary[];
+  mediaList: MediaSummary[];
 }
 
-function SimilarList({ movies, isPending }: SimilarListProps) {
+function SimilarList({ mediaList, isPending }: SimilarListProps) {
   return (
     <>
       <h2 className="text-foreground text-4xl font-medium">More like this</h2>
@@ -17,9 +17,12 @@ function SimilarList({ movies, isPending }: SimilarListProps) {
       ) : (
         <HorizontalScroller type="rect">
           <ul className="mt-6 flex gap-5 px-2">
-            {movies.map((movie) => (
-              <li key={movie.id} className="w-60 shrink-0">
-                <MediaCard media={movie} />
+            {mediaList.map((media) => (
+              <li
+                key={`${"title" in media ? "movie" : "tv"}-${media.id}`}
+                className="w-60 shrink-0"
+              >
+                <MediaCard media={media} />
               </li>
             ))}
           </ul>

@@ -4,6 +4,7 @@ import type {
   MediaBatch,
   MediaFilters,
   MediaResponse,
+  MediaVideo,
 } from "./media";
 
 interface MovieBase {
@@ -26,6 +27,7 @@ export type MoviesResponse = MediaResponse<MovieSummary>;
 export type MovieBatch = MediaBatch<MovieSummary>;
 
 export interface MovieDetails extends MovieBase {
+  videos: { results: MediaVideo[] };
   genres: Genre[];
   imdb_id: string;
   tagline: string | null;
