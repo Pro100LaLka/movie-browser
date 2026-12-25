@@ -1,3 +1,4 @@
+import { HttpError } from "./HttpError";
 import type { MediaSort } from "../constants/media";
 import type {
   SeasonDetails,
@@ -20,7 +21,7 @@ async function fetchTvData<T>(
   const response = await fetch(
     `https://api.themoviedb.org/3/${path}?${params}`,
   );
-  if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+  if (!response.ok) throw new HttpError(response.status);
   return await response.json();
 }
 

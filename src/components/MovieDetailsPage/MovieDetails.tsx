@@ -12,8 +12,7 @@ import { selectKeyCredits } from "../../utils/select";
 import MovieFacts from "./MovieFacts";
 import CollectionCard from "./CollectionCard";
 import SimilarList from "./SimilarList";
-import StatusMessage from "../StatusMessage";
-import ExclamationIcon from "../Icons/ExclamationIcon";
+import DetailsError from "../DetailsError";
 import MovieDetailsSkeleton from "./MovieDetailsSkeleton";
 
 function MovieDetails({ id }: { id: number }) {
@@ -22,6 +21,7 @@ function MovieDetails({ id }: { id: number }) {
   const creditsQuery = useQuery({
     queryKey: ["credits", id],
     queryFn: () => fetchCredits(id),
+    enabled: !!movieDetailsQuery.data,
     select: selectKeyCredits,
 
     staleTime: 1000 * 60 * 60,
@@ -31,6 +31,7 @@ function MovieDetails({ id }: { id: number }) {
   const similarQuery = useQuery({
     queryKey: ["movies", "similar", id],
     queryFn: () => fetchSimilarMovies(id),
+    enabled: !!movieDetailsQuery.data,
 
     staleTime: 1000 * 60 * 60,
     gcTime: 1000 * 60 * 60,
@@ -40,12 +41,10 @@ function MovieDetails({ id }: { id: number }) {
 
   if (movieDetailsQuery.isLoadingError)
     return (
-      <StatusMessage
-        icon={<ExclamationIcon />}
-        message="Couldn't load movie details"
-        recommendation="Check your connection or try again later."
-        buttonMessage="Try again"
-        buttonAction={() => movieDetailsQuery.refetch()}
+      <DetailsError
+        error={movieDetailsQuery.error}
+        title="Couldn't load movie details"
+        onRetry={() => movieDetailsQuery.refetch()}
       />
     );
 
@@ -55,6 +54,9 @@ function MovieDetails({ id }: { id: number }) {
   const collection = movieDetails.belongs_to_collection;
   const cast = credits?.cast ?? [];
   const similar = similarQuery.data?.results ?? [];
+
+  console.log(movieDetailsQuery.data.id);
+  console.log(movieDetailsQuery.data.imdb_id);
 
   return (
     <>

@@ -1,0 +1,21 @@
+import { useParams } from "react-router";
+import NotFoundPage from "./NotFoundPage";
+import MovieDetails from "../components/MovieDetailsPage/MovieDetails";
+import TvDetails from "../components/TvDetails";
+import type { MediaType } from "../types/media";
+
+function DetailsPage({ mediaType }: { mediaType: MediaType }) {
+  const { id = "" } = useParams();
+  const mediaId = Number(id);
+
+  if (!/^\d+$/.test(id) || !Number.isSafeInteger(mediaId) || mediaId < 1)
+    return <NotFoundPage />;
+
+  return mediaType === "movie" ? (
+    <MovieDetails id={mediaId} />
+  ) : (
+    <TvDetails id={mediaId} />
+  );
+}
+
+export default DetailsPage;

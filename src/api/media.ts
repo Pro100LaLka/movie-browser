@@ -1,3 +1,4 @@
+import { HttpError } from "./HttpError";
 import {
   FIRST_BATCH_PAGES,
   NEXT_BATCH_PAGES,
@@ -49,7 +50,7 @@ export async function fetchMediaGenres(
   const response = await fetch(
     `https://api.themoviedb.org/3/genre/${mediaType}/list?${params}`,
   );
-  if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+  if (!response.ok) throw new HttpError(response.status);
   return await response.json();
 }
 

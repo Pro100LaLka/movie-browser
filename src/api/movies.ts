@@ -1,3 +1,4 @@
+import { HttpError } from "./HttpError";
 import type { MediaSort } from "../constants/media";
 import { fetchMediaBatch, setSortAndDates } from "./media";
 import type {
@@ -47,7 +48,7 @@ export async function fetchMovies(
   const response = await fetch(
     `https://api.themoviedb.org/3/discover/movie?${params}`,
   );
-  if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+  if (!response.ok) throw new HttpError(response.status);
   return await response.json();
 }
 
@@ -72,7 +73,7 @@ export async function fetchMovieDetails(
   const response = await fetch(
     `https://api.themoviedb.org/3/movie/${movieId}?${params}`,
   );
-  if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+  if (!response.ok) throw new HttpError(response.status);
   return await response.json();
 }
 
@@ -84,7 +85,7 @@ export async function fetchCredits(movieId: number): Promise<CreditsResponse> {
   const response = await fetch(
     `https://api.themoviedb.org/3/movie/${movieId}/credits?${params}`,
   );
-  if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+  if (!response.ok) throw new HttpError(response.status);
   return await response.json();
 }
 
@@ -98,6 +99,6 @@ export async function fetchSimilarMovies(
   const response = await fetch(
     `https://api.themoviedb.org/3/movie/${movieId}/recommendations?${params}`,
   );
-  if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+  if (!response.ok) throw new HttpError(response.status);
   return await response.json();
 }
