@@ -4,7 +4,7 @@ import type { MediaType } from "../../types/media";
 import { getWatchUrl } from "../../utils/watch";
 import ArrowIcon from "../Icons/ArrowIcon";
 import CheckIcon from "../Icons/CheckIcon";
-import PlayIcon from "../Icons/PlayIcon";
+import WatchButton from "./WatchButton";
 
 interface WatchMenuProps {
   id: number;
@@ -94,18 +94,10 @@ function WatchMenu({ id, mediaType }: WatchMenuProps) {
 
   return (
     <div className="text-on-primary relative flex min-h-13">
-      <a
-        href={getWatchUrl(mediaType, id, server)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="bg-primary hover:bg-primary-hover active:bg-primary-active outline-primary flex items-center gap-2 rounded-l-lg px-5 font-semibold outline-offset-3 focus-visible:outline-2"
-      >
-        <PlayIcon />
-        Watch
-        {mediaType === "tv" && (
-          <span className="text-sm opacity-75">S1 E1</span>
-        )}
-      </a>
+      <WatchButton
+        url={getWatchUrl(mediaType, id, server)}
+        mediaType={mediaType}
+      />
       <div
         ref={menuRef}
         onBlur={(event) => {
