@@ -1,5 +1,5 @@
-import { useState } from "react";
-import type { EpisodeSelection } from "../../../types/tv";
+import useEpisodeSelection from "../../../hooks/useEpisodeSelection";
+import EpisodeRatings from "./EpisodeRatings";
 import EpisodePicker from "./EpisodePicker";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -20,8 +20,6 @@ import Poster from "../Poster";
 import RatingCard from "../RatingCard";
 
 function TvDetails({ id }: { id: number }) {
-  const [selectedEpisode, setSelectedEpisode] =
-    useState<EpisodeSelection | null>(null);
   const tvQuery = useQuery({
     queryKey: ["tv", id],
     queryFn: () => fetchTvDetails(id),
@@ -48,6 +46,10 @@ function TvDetails({ id }: { id: number }) {
     gcTime: 1000 * 60 * 60,
   });
 
+  const seasons =
+    tvQuery.data?.seasons.filter((s) => s.episode_count > 0) ?? [];
+  const { episode, selectEpisode } = useEpisodeSelection(id, seasons);
+
   if (tvQuery.isPending) return <DetailsSkeleton mediaType="tv" />;
   if (tvQuery.isLoadingError)
     return (
@@ -59,12 +61,6 @@ function TvDetails({ id }: { id: number }) {
     );
 
   const show = tvQuery.data;
-  const seasons = show.seasons.filter((season) => season.episode_count > 0);
-  const firstSeason =
-    seasons.find((season) => season.season_number > 0) ?? seasons[0];
-  const episode =
-    selectedEpisode ??
-    (firstSeason && { season: firstSeason.season_number, number: 1 });
   const cast = creditsQuery.data ?? [];
   const similar = similarQuery.data?.results ?? [];
   return (
@@ -86,7 +82,7 @@ function TvDetails({ id }: { id: number }) {
             voteCount={show.vote_count}
           />
         </div>
-        <div className="text-foreground">
+        <div className="text-foreground min-w-0">
           <TvHeading show={show} />
           {episode && (
             <EpisodePicker
@@ -94,7 +90,7 @@ function TvDetails({ id }: { id: number }) {
               id={id}
               seasons={seasons}
               selected={episode}
-              onSelect={setSelectedEpisode}
+              onSelect={selectEpisode}
             />
           )}
           <div className="mt-6">
@@ -108,6 +104,17 @@ function TvDetails({ id }: { id: number }) {
           </div>
           <TvFacts show={show} />
         </div>
+        {episode && (
+          <div className="col-span-full mt-10 min-w-0">
+            <EpisodeRatings
+              id={id}
+              imdbId={show.external_ids?.imdb_id ?? null}
+              seasons={seasons}
+              selected={episode}
+              onSelect={selectEpisode}
+            />
+          </div>
+        )}
         {(creditsQuery.isPending || cast.length > 0) && (
           <div className="col-span-full mt-10">
             <CastList cast={cast} isPending={creditsQuery.isPending} />

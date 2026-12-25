@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import useSeasonQuery from "../../../hooks/useSeasonQuery";
 import clsx from "clsx";
-import { fetchSeasonDetails } from "../../../api/tv";
 import type { EpisodeSelection, SeasonSummary } from "../../../types/tv";
 import { formatDate } from "../../../utils/format";
 import ArrowIcon from "../../Icons/ArrowIcon";
@@ -27,13 +26,7 @@ function EpisodePicker({
   const [season, setSeason] = useState(selected.season);
   const [draft, setDraft] = useState(selected);
 
-  const seasonQuery = useQuery({
-    queryKey: ["tv", id, "season", season],
-    queryFn: () => fetchSeasonDetails(id, season),
-    enabled: isOpen,
-    staleTime: 1000 * 60 * 60,
-    gcTime: 1000 * 60 * 60,
-  });
+  const seasonQuery = useSeasonQuery(id, season, isOpen);
 
   const episodes = seasonQuery.data?.episodes ?? [];
   const canSelect =
