@@ -11,24 +11,20 @@ interface WatchMenuProps {
   id: number;
   mediaType: MediaType;
   episode?: EpisodeSelection;
+  server: number;
+  onSelect: (server: number) => void;
 }
 
 const servers = [1, 2, 3];
 const extraServers = [4, 5, 6, 7, 8];
-const storageKey = "movie-browser:watch-server";
 
-function getPreferredServer() {
-  try {
-    const saved = Number(localStorage.getItem(storageKey));
-    if (servers.includes(saved) || extraServers.includes(saved)) return saved;
-  } catch {
-    // Storage can be disabled in the browser.
-  }
-  return 1;
-}
-
-function WatchMenu({ id, mediaType, episode }: WatchMenuProps) {
-  const [server, setServer] = useState(getPreferredServer);
+function WatchMenu({
+  id,
+  mediaType,
+  episode,
+  server,
+  onSelect,
+}: WatchMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -50,14 +46,9 @@ function WatchMenu({ id, mediaType, episode }: WatchMenuProps) {
   }, [isOpen]);
 
   function selectServer(number: number) {
-    setServer(number);
+    onSelect(number);
     setIsOpen(false);
     toggleRef.current?.focus();
-    try {
-      localStorage.setItem(storageKey, String(number));
-    } catch {
-      // The current selection still works without storage.
-    }
   }
 
   function serverButton(number: number) {
@@ -126,7 +117,7 @@ function WatchMenu({ id, mediaType, episode }: WatchMenuProps) {
           <ArrowIcon direction={isOpen ? "up" : "down"} />
         </button>
         {isOpen && (
-          <div className="bg-surface-elevated text-foreground border-border absolute top-full left-0 z-30 mt-2 w-72 rounded-xl border p-2 shadow-xl shadow-black/40">
+          <div className="bg-surface-elevated text-foreground border-border absolute top-full left-0 z-30 mt-2 w-72 rounded-xl border p-2 shadow-xl shadow-black/40 group-[.watch-bar]:right-0 group-[.watch-bar]:left-auto">
             <div className="flex items-center justify-between px-2 pt-1 pb-3">
               <span className="text-sm font-semibold">Choose a server</span>
               <span className="text-muted text-xs">Opens a new tab ↗</span>

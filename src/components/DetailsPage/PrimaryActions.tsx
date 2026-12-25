@@ -1,6 +1,8 @@
 import { useState } from "react";
-import type { EpisodeSelection } from "../../types/tv";
-import type { MediaType, MediaVideo } from "../../types/media";
+import type { EpisodeSelection, TvDetails } from "../../types/tv";
+import type { MovieDetails } from "../../types/movies";
+import StickyWatchBar from "./StickyWatchBar";
+import useWatchServer from "../../hooks/useWatchServer";
 import WatchMenu from "./WatchMenu";
 import ImdbLogo from "../Icons/ImdbLogo";
 import PlayIcon from "../Icons/PlayIcon";
@@ -8,20 +10,25 @@ import RedirectIcon from "../Icons/RedirectIcon";
 import ShareIcon from "../Icons/ShareIcon";
 
 interface PrimaryActionsProps {
-  id: number;
-  imdbId: string | null;
-  mediaType: MediaType;
+  media: MovieDetails | TvDetails;
   episode?: EpisodeSelection;
-  videos?: MediaVideo[];
 }
 
-function PrimaryActions({
-  id,
-  imdbId,
-  mediaType,
-  episode,
-  videos = [],
-}: PrimaryActionsProps) {
+function PrimaryActions({ media, episode }: PrimaryActionsProps) {
+  const mediaType = "title" in media ? "movie" : "tv";
+  const imdbId = "title" in media ? media.imdb_id : media.external_ids?.imdb_id;
+  const videos = media.videos?.results ?? [];
+  const { server, selectServer } = useWatchServer();
+  const watchMenu = import.meta.env.VITE_ENABLE_WATCH !== "false" &&
+    (mediaType === "movie" || episode) && (
+      <WatchMenu
+        id={media.id}
+        mediaType={mediaType}
+        episode={episode}
+        server={server}
+        onSelect={selectServer}
+      />
+    );
   const [copied, setCopied] = useState(false);
   const trailers = videos.filter(
     (video) =>
@@ -39,11 +46,13 @@ function PrimaryActions({
   }
 
   return (
-    <div className="flex w-full flex-wrap gap-3">
-      {import.meta.env.VITE_ENABLE_WATCH !== "false" &&
-        (mediaType === "movie" || episode) && (
-          <WatchMenu id={id} mediaType={mediaType} episode={episode} />
-        )}
+    <div id="primary-actions" className="flex w-full flex-wrap gap-3">
+      {watchMenu}
+      {watchMenu && (
+        <StickyWatchBar key={media.id} media={media}>
+          {watchMenu}
+        </StickyWatchBar>
+      )}
       {trailer && (
         <a
           href={`https://www.youtube.com/watch?v=${trailer.key}`}

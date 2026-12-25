@@ -94,13 +94,7 @@ function TvDetails({ id }: { id: number }) {
             />
           )}
           <div className="mt-6">
-            <PrimaryActions
-              id={id}
-              mediaType="tv"
-              episode={episode}
-              imdbId={show.external_ids?.imdb_id}
-              videos={show.videos?.results}
-            />
+            <PrimaryActions media={show} episode={episode} />
           </div>
           <TvFacts show={show} />
         </div>

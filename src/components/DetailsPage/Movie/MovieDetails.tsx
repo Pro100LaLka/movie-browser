@@ -67,7 +67,9 @@ function MovieDetails({ id }: { id: number }) {
 
       <div className="mx-auto mt-10 grid max-w-7xl grid-cols-[350px_1fr] gap-x-15">
         <div className="col-span-1 col-start-1 flex flex-col gap-5">
-          <Poster poster_path={movieDetails.poster_path} />
+          {movieDetails.poster_path && (
+            <Poster poster_path={movieDetails.poster_path} />
+          )}
           <RatingCard
             voteAverage={movieDetails.vote_average}
             voteCount={movieDetails.vote_count}
@@ -76,12 +78,7 @@ function MovieDetails({ id }: { id: number }) {
         <div className="col-span-1 col-start-2">
           <MovieHeading movieDetails={movieDetails} />
           <div className="mt-6">
-            <PrimaryActions
-              id={id}
-              mediaType="movie"
-              imdbId={movieDetails.imdb_id}
-              videos={movieDetails.videos?.results}
-            />
+            <PrimaryActions media={movieDetails} />
           </div>
           <div className="mt-8">
             <MovieFacts credits={credits} movieDetails={movieDetails} />

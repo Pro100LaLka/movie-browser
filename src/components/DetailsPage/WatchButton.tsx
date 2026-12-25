@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import logo from "../../assets/untitled.svg";
 import type { EpisodeSelection } from "../../types/tv";
 import PlayIcon from "../Icons/PlayIcon";
@@ -12,6 +12,7 @@ interface WatchButtonProps {
 const storageKey = "movie-browser:skip-watch-warning";
 
 function WatchButton({ url, episode }: WatchButtonProps) {
+  const id = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [remember, setRemember] = useState(false);
 
@@ -60,8 +61,8 @@ function WatchButton({ url, episode }: WatchButtonProps) {
 
       <dialog
         ref={dialogRef}
-        aria-labelledby="watch-warning-title"
-        aria-describedby="watch-domain watch-warning-info"
+        aria-labelledby={`${id}-title`}
+        aria-describedby={`${id}-domain ${id}-info`}
         onClose={() => setRemember(false)}
         onClick={(event) => {
           if (event.target === event.currentTarget) dialogRef.current?.close();
@@ -102,19 +103,19 @@ function WatchButton({ url, episode }: WatchButtonProps) {
             </div>
           </div>
           <h2
-            id="watch-warning-title"
+            id={`${id}-title`}
             className="mt-6 text-2xl font-semibold tracking-tight"
           >
             Continue to another site?
           </h2>
           <p
-            id="watch-domain"
+            id={`${id}-domain`}
             className="text-primary mt-2 text-lg font-semibold wrap-anywhere"
           >
             {new URL(url).hostname}
           </p>
           <p
-            id="watch-warning-info"
+            id={`${id}-info`}
             className="mt-4 text-[15px] leading-relaxed text-white/80"
           >
             This player opens in a new tab. Untitled doesn’t operate the site or
