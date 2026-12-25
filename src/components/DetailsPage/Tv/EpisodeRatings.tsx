@@ -9,7 +9,13 @@ import type {
   SeasonSummary,
 } from "../../../types/tv";
 import { formatDate, formatRating } from "../../../utils/format";
-import { ratingBands, ratingColor } from "../../../utils/episodeRating";
+import {
+  averageRating,
+  ratingBands,
+  ratingColor,
+} from "../../../utils/episodeRating";
+import EpisodeHeatmap from "./EpisodeHeatmap";
+import useVisible from "../../../hooks/useVisible";
 
 interface EpisodeRatingsProps {
   id: number;
@@ -27,11 +33,12 @@ function EpisodeRatings({
   onSelect,
 }: EpisodeRatingsProps) {
   const [hideLater, setHideLater] = useState(true);
+  const [heatmap, setHeatmap] = useState(false);
   const [season, setSeason] = useState(selected.season);
   const [hovered, setHovered] = useState<Episode | null>(null);
   const seasonQuery = useSeasonQuery(id, season);
   const episodes = seasonQuery.data?.episodes ?? [];
-  const [source, setSource] = useState<"IMDb" | "TMDB">("IMDb");
+  const [source, setSource] = useState<"IMDb" | "TMDB">("TMDB");
   const { query: imdbQuery, available } = useImdbRatings(
     imdbId,
     season,
@@ -44,7 +51,9 @@ function EpisodeRatings({
     source === "IMDb" &&
     !!ratings &&
     episodes.some((ep) => ratings[ep.episode_number] !== undefined);
-  const fallback = source === "IMDb" && !usingImdb && !loadingImdb;
+  // An empty episode list while TMDB loads doesn't mean IMDb has no ratings.
+  const fallback =
+    source === "IMDb" && episodes.length > 0 && !usingImdb && !loadingImdb;
   const votesQuery = useImdbVotes(
     imdbId,
     selected,
@@ -79,7 +88,7 @@ function EpisodeRatings({
         row.scrollLeft =
           button.offsetLeft + button.clientWidth / 2 - row.clientWidth / 2;
     }
-  }, [season, selected.number, seasonQuery.data, loadingImdb]);
+  }, [season, selected.number, seasonQuery.data, loadingImdb, heatmap]);
 
   function isHidden(s: number, number: number) {
     if (!hideLater) return false;
@@ -90,7 +99,11 @@ function EpisodeRatings({
 
   function renderSeasonAverage(s: SeasonSummary) {
     if (isHidden(s.season_number, s.episode_count)) return "—";
-    if (source === "TMDB" || fallback)
+    if (
+      source === "TMDB" ||
+      !available ||
+      (s.season_number === season && fallback)
+    )
       return s.vote_average ? formatRating(s.vote_average) : "—";
     if (s.season_number === season) return averageRating(ratings);
     return <ImdbSeasonAverage imdbId={imdbId} season={s} />;
@@ -199,8 +212,9 @@ function EpisodeRatings({
             </div>
           </div>
           <p className="text-muted mt-2 text-sm">
-            {season === 0 ? "Specials" : `Season ${season}`} · Select a bar to
-            choose an episode
+            {heatmap
+              ? "Select a tile to choose an episode"
+              : `${season === 0 ? "Specials" : "Season " + season} · Select a bar to choose an episode`}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-5">
@@ -224,158 +238,215 @@ function EpisodeRatings({
             />
             Hide ratings after S{selected.season} E{selected.number}
           </label>
+          <button
+            aria-expanded={heatmap}
+            className="text-primary border-primary/40 bg-primary/5 hover:bg-primary/10 flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium"
+            onClick={() => {
+              setHovered(null);
+              setSeason(selected.season);
+              setHeatmap(!heatmap);
+            }}
+          >
+            <svg
+              aria-hidden="true"
+              className="size-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path
+                d={
+                  heatmap
+                    ? "M4 20V10M12 20V4M20 20V8"
+                    : "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"
+                }
+              />
+            </svg>
+            {heatmap ? "Back to bars" : "Show heatmap"}
+          </button>
         </div>
       </div>
-      <div className="bg-surface border-border mt-5 rounded-2xl border p-4 sm:p-5">
-        {!!episodes.length &&
-          (fallback || (usingImdb && imdbQuery.isRefetchError)) && (
-            <p role="status" className="text-muted mb-3 px-1 text-sm">
-              {fallback
-                ? "IMDb ratings unavailable. Showing TMDB ratings."
-                : "Couldn't refresh IMDb ratings. Showing saved scores."}
-              {available && (
-                <button
-                  className="text-primary ml-2 cursor-pointer hover:underline"
-                  disabled={imdbQuery.isFetching}
-                  onClick={() => imdbQuery.refetch()}
-                >
-                  {imdbQuery.isFetching ? "Refreshing…" : "Try again"}
-                </button>
+      {heatmap ? (
+        <EpisodeHeatmap
+          id={id}
+          imdbId={imdbId}
+          seasons={seasons}
+          selected={selected}
+          onSelect={onSelect}
+          isHidden={isHidden}
+          source={source}
+          episode={inspected}
+          score={loadingImdb ? undefined : inspectedScore}
+          votes={
+            loadingImdb
+              ? undefined
+              : usingImdb
+                ? votesQuery.data?.votes
+                : inspected?.vote_count
+          }
+          fallback={fallback}
+          loading={seasonQuery.isPending || loadingImdb}
+          onRetry={
+            seasonQuery.isLoadingError
+              ? seasonQuery.refetch
+              : available && fallback
+                ? imdbQuery.refetch
+                : undefined
+          }
+        />
+      ) : (
+        <>
+          <div className="bg-surface border-border mt-5 rounded-2xl border p-4 sm:p-5">
+            {!!episodes.length &&
+              (fallback || (usingImdb && imdbQuery.isRefetchError)) && (
+                <p role="status" className="text-muted mb-3 px-1 text-sm">
+                  {fallback
+                    ? "IMDb ratings unavailable. Showing TMDB ratings."
+                    : "Couldn't refresh IMDb ratings. Showing saved scores."}
+                  {available && (
+                    <button
+                      className="text-primary ml-2 cursor-pointer hover:underline"
+                      disabled={imdbQuery.isFetching}
+                      onClick={() => imdbQuery.refetch()}
+                    >
+                      {imdbQuery.isFetching ? "Refreshing…" : "Try again"}
+                    </button>
+                  )}
+                </p>
               )}
+            <div
+              role="group"
+              aria-label="Rating seasons"
+              className="relative flex justify-center-safe gap-2 overflow-x-auto p-1"
+            >
+              {seasons.map((s) => {
+                const active = s.season_number === season;
+                return (
+                  <button
+                    key={s.id}
+                    ref={active ? selectedTab : null}
+                    aria-pressed={active}
+                    onClick={() => {
+                      setSeason(s.season_number);
+                      setHovered(null);
+                    }}
+                    className={clsx(
+                      "focus-visible:outline-primary flex max-w-48 min-w-max flex-1 cursor-pointer items-center justify-center gap-3 rounded-lg border px-4 py-2.5 text-sm focus-visible:outline-2",
+                      active
+                        ? "bg-primary/10 border-primary text-primary"
+                        : "bg-surface-elevated text-muted border-border hover:border-border-hover",
+                    )}
+                  >
+                    {s.season_number === 0 ? "Specials" : `S${s.season_number}`}
+                    <span className="text-foreground text-base font-semibold">
+                      {renderSeasonAverage(s)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {seasonQuery.isPending || loadingImdb ? (
+              <div role="status" className="skeleton my-6 h-56 rounded-lg">
+                <span className="sr-only">Loading ratings...</span>
+              </div>
+            ) : seasonQuery.isLoadingError ? (
+              <div
+                role="alert"
+                className="text-muted flex h-64 items-center justify-center gap-4"
+              >
+                Couldn't load ratings.
+                <button
+                  className="text-primary cursor-pointer hover:underline"
+                  onClick={() => seasonQuery.refetch()}
+                >
+                  Try again
+                </button>
+              </div>
+            ) : !episodes.length ? (
+              <p className="text-muted py-16 text-center">
+                No episodes available.
+              </p>
+            ) : (
+              <div className="flex gap-3">
+                <div
+                  aria-hidden="true"
+                  className="text-muted mt-6 mb-8 flex h-60 flex-col justify-between text-right text-xs"
+                >
+                  {[10, 7.5, 5, 2.5, 0].map((tick) => (
+                    <span
+                      key={tick}
+                      className="flex h-0 items-center justify-end"
+                    >
+                      {tick}
+                    </span>
+                  ))}
+                </div>
+                <div className="relative min-w-0 flex-1">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-6 flex h-60 flex-col justify-between"
+                  >
+                    {[10, 7.5, 5, 2.5, 0].map((tick) => (
+                      <div key={tick} className="border-border border-t" />
+                    ))}
+                  </div>
+                  <div
+                    key={season}
+                    role="group"
+                    aria-label="Episode scores"
+                    className="relative flex justify-around gap-3 overflow-x-auto px-1 pt-6 pb-8 tabular-nums"
+                  >
+                    {episodes.map(renderBar)}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+          {inspected && !loadingImdb ? (
+            <div className="bg-surface border-border text-muted mt-3 flex flex-wrap items-center gap-4 rounded-xl border px-5 py-3 text-sm">
+              <span className="text-foreground font-medium">
+                Season {season} · Episode {inspected.episode_number}
+              </span>
+              {isHidden(season, inspected.episode_number) ? (
+                "Rating hidden"
+              ) : inspectedScore !== undefined ? (
+                <>
+                  <span className="text-foreground">
+                    <span className="text-primary">★</span>{" "}
+                    {formatRating(inspectedScore)}
+                  </span>
+                  {usingImdb ? (
+                    <span>
+                      IMDb
+                      {season === selected.season &&
+                        inspected.episode_number === selected.number &&
+                        votesQuery.data &&
+                        ` · ${votesQuery.data.votes.toLocaleString("en-US")} votes`}
+                    </span>
+                  ) : (
+                    <span>
+                      {inspected.vote_count.toLocaleString("en-US")} votes
+                    </span>
+                  )}
+                </>
+              ) : (
+                "Not rated"
+              )}
+              <span className="ml-auto">{formatDate(inspected.air_date)}</span>
+              {inspected.runtime && <span>{inspected.runtime} min</span>}
+            </div>
+          ) : (
+            <p className="bg-surface border-border text-muted mt-3 rounded-xl border px-5 py-3 text-sm">
+              Selected S{selected.season} E{selected.number} · Select a bar to
+              change it.
             </p>
           )}
-        <div
-          role="group"
-          aria-label="Rating seasons"
-          className="relative flex gap-2 overflow-x-auto p-1"
-        >
-          {seasons.map((s) => {
-            const active = s.season_number === season;
-            return (
-              <button
-                key={s.id}
-                ref={active ? selectedTab : null}
-                aria-pressed={active}
-                onClick={() => {
-                  setSeason(s.season_number);
-                  setHovered(null);
-                }}
-                className={clsx(
-                  "focus-visible:outline-primary flex min-w-max flex-1 cursor-pointer items-center justify-center gap-3 rounded-lg border px-4 py-2.5 text-sm focus-visible:outline-2",
-                  active
-                    ? "bg-primary/10 border-primary text-primary"
-                    : "bg-surface-elevated text-muted border-border hover:border-border-hover",
-                )}
-              >
-                {s.season_number === 0 ? "Specials" : `S${s.season_number}`}
-                <span className="text-foreground text-base font-semibold">
-                  {renderSeasonAverage(s)}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {seasonQuery.isPending || loadingImdb ? (
-          <div role="status" className="skeleton my-6 h-56 rounded-lg">
-            <span className="sr-only">Loading ratings...</span>
-          </div>
-        ) : seasonQuery.isLoadingError ? (
-          <div
-            role="alert"
-            className="text-muted flex h-64 items-center justify-center gap-4"
-          >
-            Couldn't load ratings.
-            <button
-              className="text-primary cursor-pointer hover:underline"
-              onClick={() => seasonQuery.refetch()}
-            >
-              Try again
-            </button>
-          </div>
-        ) : !episodes.length ? (
-          <p className="text-muted py-16 text-center">No episodes available.</p>
-        ) : (
-          <div className="flex gap-3">
-            <div
-              aria-hidden="true"
-              className="text-muted mt-6 mb-8 flex h-60 flex-col justify-between text-right text-xs"
-            >
-              {[10, 7.5, 5, 2.5, 0].map((tick) => (
-                <span key={tick} className="flex h-0 items-center justify-end">
-                  {tick}
-                </span>
-              ))}
-            </div>
-            <div className="relative min-w-0 flex-1">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-6 flex h-60 flex-col justify-between"
-              >
-                {[10, 7.5, 5, 2.5, 0].map((tick) => (
-                  <div key={tick} className="border-border border-t" />
-                ))}
-              </div>
-              <div
-                key={season}
-                role="group"
-                aria-label="Episode scores"
-                className="relative flex justify-around gap-3 overflow-x-auto px-1 pt-6 pb-8 tabular-nums"
-              >
-                {episodes.map(renderBar)}
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-      {inspected && !loadingImdb ? (
-        <div className="bg-surface border-border text-muted mt-3 flex flex-wrap items-center gap-4 rounded-xl border px-5 py-3 text-sm">
-          <span className="text-foreground font-medium">
-            Season {season} · Episode {inspected.episode_number}
-          </span>
-          {isHidden(season, inspected.episode_number) ? (
-            "Rating hidden"
-          ) : inspectedScore !== undefined ? (
-            <>
-              <span className="text-foreground">
-                <span className="text-primary">★</span>{" "}
-                {formatRating(inspectedScore)}
-              </span>
-              {usingImdb ? (
-                <span>
-                  IMDb
-                  {season === selected.season &&
-                    inspected.episode_number === selected.number &&
-                    votesQuery.data &&
-                    ` · ${votesQuery.data.votes.toLocaleString("en-US")} votes`}
-                </span>
-              ) : (
-                <span>
-                  {inspected.vote_count.toLocaleString("en-US")} votes
-                </span>
-              )}
-            </>
-          ) : (
-            "Not rated"
-          )}
-          <span className="ml-auto">{formatDate(inspected.air_date)}</span>
-          {inspected.runtime && <span>{inspected.runtime} min</span>}
-        </div>
-      ) : (
-        <p className="bg-surface border-border text-muted mt-3 rounded-xl border px-5 py-3 text-sm">
-          Selected S{selected.season} E{selected.number} · Select a bar to
-          change it.
-        </p>
+        </>
       )}
     </section>
   );
-}
-
-function averageRating(ratings?: Record<number, number>) {
-  const scores = Object.values(ratings ?? {});
-  if (!scores.length) return "—";
-  const total = scores.reduce((sum, score) => sum + score, 0);
-  return formatRating(total / scores.length);
 }
 
 function ImdbSeasonAverage({
@@ -387,15 +458,7 @@ function ImdbSeasonAverage({
 }) {
   // Long-running series can have dozens of tabs outside the scroll area.
   const tab = useRef<HTMLSpanElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    if (!tab.current) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      setVisible(!!entry?.isIntersecting);
-    });
-    observer.observe(tab.current);
-    return () => observer.disconnect();
-  }, []);
+  const visible = useVisible(tab);
 
   const { query } = useImdbRatings(
     imdbId,

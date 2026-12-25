@@ -55,9 +55,6 @@ function MovieDetails({ id }: { id: number }) {
   const cast = credits?.cast ?? [];
   const similar = similarQuery.data?.results ?? [];
 
-  console.log(movieDetailsQuery.data.id);
-  console.log(movieDetailsQuery.data.imdb_id);
-
   return (
     <>
       <DetailsBackground

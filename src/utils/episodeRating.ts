@@ -1,3 +1,12 @@
+import { formatRating } from "./format";
+
+export function averageRating(ratings?: Record<number, number>) {
+  const scores = Object.values(ratings ?? {});
+  if (!scores.length) return "—";
+  const total = scores.reduce((sum, score) => sum + score, 0);
+  return formatRating(total / scores.length);
+}
+
 export const ratingBands = [
   { minimum: 9.7, color: "#1da1f2" },
   { minimum: 9, color: "#17683d" },

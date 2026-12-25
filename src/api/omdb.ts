@@ -1,3 +1,5 @@
+import { countOmdbRequest } from "./omdbCounter";
+
 interface OmdbSeason {
   Response: string;
   Episodes?: { Episode: string; imdbRating: string; Released: string }[];
@@ -10,6 +12,7 @@ async function fetchOmdb(imdbId: string, season: number, episode?: number) {
     Season: String(season),
   });
   if (episode !== undefined) params.set("Episode", String(episode));
+  countOmdbRequest();
   const response = await fetch(`https://www.omdbapi.com/?${params}`, {
     signal: AbortSignal.timeout(10000),
   });
