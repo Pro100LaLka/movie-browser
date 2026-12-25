@@ -77,6 +77,8 @@ export interface CreditsResponse {
 }
 
 // -------------------- Search --------------------
+export type SearchType = "multi" | MediaType;
+
 export interface SearchMovie extends MovieSummary {
   media_type: "movie";
 }

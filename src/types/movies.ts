@@ -27,6 +27,7 @@ export type MoviesResponse = MediaResponse<MovieSummary>;
 export type MovieBatch = MediaBatch<MovieSummary>;
 
 export interface MovieDetails extends MovieBase {
+  original_title: string;
   videos: { results: MediaVideo[] };
   genres: Genre[];
   imdb_id: string;
