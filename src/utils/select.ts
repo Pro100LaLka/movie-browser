@@ -1,9 +1,10 @@
+import type { InfiniteData } from "@tanstack/react-query";
 import type {
   Cast,
   CreditsResponse,
   Crew,
   SearchResponse,
-} from "../types/shared";
+} from "../types/media";
 
 export interface Credits {
   id: number;
@@ -37,11 +38,8 @@ export function selectKeyCredits(data: CreditsResponse): Credits {
   return { id, cast, directors, writers };
 }
 
-export function selectSearchMediaType(data: SearchResponse) {
-  return {
-    ...data,
-    results: data.results
-      .filter((result) => result.media_type !== "person")
-      .sort((a, b) => b.vote_count - a.vote_count),
-  };
+export function selectSearchResults(data: InfiniteData<SearchResponse>) {
+  return data.pages
+    .flatMap((page) => page.results)
+    .filter((result) => result.media_type !== "person");
 }

@@ -1,7 +1,7 @@
 import SearchIcon from "../Icons/SearchIcon";
 import { useRef, useState } from "react";
 import useDebouncedValue from "../../hooks/useDebouncedValue";
-import { MIN_SEARCH_LENGTH } from "../../constants/movies";
+import { MIN_SEARCH_LENGTH } from "../../constants/media";
 import useSearchQuery from "../../hooks/useSearchQuery";
 import SearchSuggestionsList from "./SearchSuggestionsList";
 import { useNavigate, useSearchParams } from "react-router";
@@ -14,7 +14,8 @@ function Search() {
 
   const [focused, setFocused] = useState<boolean>(false);
 
-  const searchQuery = useSearchQuery(debouncedQuery);
+  const showSuggestions = focused && debouncedQuery.length >= MIN_SEARCH_LENGTH;
+  const searchQuery = useSearchQuery(debouncedQuery, "multi", showSuggestions);
 
   const searchRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
@@ -52,12 +53,12 @@ function Search() {
           />
         </form>
       </label>
-      {focused && debouncedQuery.length >= MIN_SEARCH_LENGTH && (
+      {showSuggestions && (
         <SearchSuggestionsList
           query={debouncedQuery}
           isPending={searchQuery.isPending}
-          isError={searchQuery.isError}
-          results={searchQuery.data?.results}
+          isError={searchQuery.isLoadingError}
+          results={searchQuery.data}
           setFocused={setFocused}
           refetch={searchQuery.refetch}
           onSearch={handleSearch}

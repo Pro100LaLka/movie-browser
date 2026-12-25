@@ -1,44 +1,22 @@
-import {
-  FIRST_BATCH_PAGES,
-  NEXT_BATCH_PAGES,
-  RUNTIME_RANGE,
-  TMDB_MAX_PAGE,
-  type MovieSort,
-} from "../constants/movies";
+import { HttpError } from "./HttpError";
+import type { MediaSort } from "../constants/media";
+import { fetchMediaBatch, setSortAndDates } from "./media";
 import type {
-  GenreResponse,
   MovieBatch,
   MovieDetails,
   MovieFilters,
   MoviesResponse,
 } from "../types/movies";
-import type { CreditsResponse } from "../types/shared";
+import type { CreditsResponse, RecommendationsResponse } from "../types/media";
 
 const apiKey = import.meta.env.VITE_TMDB_API_KEY;
 
-export async function fetchMovieGenres(): Promise<GenreResponse> {
-  const params = new URLSearchParams({
-    api_key: apiKey,
-    language: "en-US",
-  });
-  const response = await fetch(
-    `https://api.themoviedb.org/3/genre/movie/list?${params}`,
-  );
-  if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
-  return await response.json();
-}
-
 export async function fetchMovies(
   genre: number,
-  sorting: MovieSort,
+  sorting: MediaSort,
   filters: MovieFilters,
   page: number,
 ): Promise<MoviesResponse> {
-  let sortBy = "";
-  if (sorting === "trending") sortBy = "popularity.desc";
-  if (sorting === "most voted") sortBy = "vote_count.desc";
-  if (sorting === "highest rated") sortBy = "vote_average.desc";
-
   const minVotes = Math.max(
     sorting === "highest rated" ? 1000 : 0,
     filters.ratingMin > 0 ? 100 : 0,
@@ -48,16 +26,18 @@ export async function fetchMovies(
     api_key: apiKey,
     language: "en-US",
     page: String(page),
-    sort_by: sortBy,
     with_genres: genre === 0 ? "" : String(genre),
   });
 
+  setSortAndDates(
+    params,
+    sorting,
+    "primary_release_date",
+    filters.yearFrom,
+    filters.yearTo,
+  );
   if (minVotes > 0) params.set("vote_count.gte", String(minVotes));
-  if (filters.yearFrom)
-    params.set("primary_release_date.gte", `${filters.yearFrom}-01-01`);
-  if (filters.yearTo)
-    params.set("primary_release_date.lte", `${filters.yearTo}-12-31`);
-  if (filters.runtimeMax < RUNTIME_RANGE.max) {
+  if (filters.runtimeMax !== null) {
     params.set("with_runtime.lte", String(filters.runtimeMax));
     params.set("with_runtime.gte", "1");
   }
@@ -68,34 +48,19 @@ export async function fetchMovies(
   const response = await fetch(
     `https://api.themoviedb.org/3/discover/movie?${params}`,
   );
-  if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+  if (!response.ok) throw new HttpError(response.status);
   return await response.json();
 }
 
 export async function fetchMovieBatch(
   genre: number,
-  sorting: MovieSort,
+  sorting: MediaSort,
   filters: MovieFilters,
   startPage: number,
 ): Promise<MovieBatch> {
-  const count = startPage === 1 ? FIRST_BATCH_PAGES : NEXT_BATCH_PAGES;
-  const endPage = Math.min(startPage + count - 1, TMDB_MAX_PAGE);
-
-  const pages = await Promise.all(
-    Array.from({ length: endPage - startPage + 1 }, (_, i) =>
-      fetchMovies(genre, sorting, filters, startPage + i),
-    ),
+  return fetchMediaBatch(startPage, (page) =>
+    fetchMovies(genre, sorting, filters, page),
   );
-
-  const firstPage = pages[0];
-  if (!firstPage) throw new Error("Empty movie batch");
-
-  return {
-    results: pages.flatMap((page) => page.results),
-    endPage,
-    totalPages: firstPage.total_pages,
-    totalResults: firstPage.total_results,
-  };
 }
 
 export async function fetchMovieDetails(
@@ -103,12 +68,14 @@ export async function fetchMovieDetails(
 ): Promise<MovieDetails> {
   const params = new URLSearchParams({
     api_key: apiKey,
+    append_to_response: "videos,images,release_dates",
+    include_image_language: "en,null",
   });
 
   const response = await fetch(
     `https://api.themoviedb.org/3/movie/${movieId}?${params}`,
   );
-  if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+  if (!response.ok) throw new HttpError(response.status);
   return await response.json();
 }
 
@@ -120,13 +87,13 @@ export async function fetchCredits(movieId: number): Promise<CreditsResponse> {
   const response = await fetch(
     `https://api.themoviedb.org/3/movie/${movieId}/credits?${params}`,
   );
-  if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+  if (!response.ok) throw new HttpError(response.status);
   return await response.json();
 }
 
 export async function fetchSimilarMovies(
   movieId: number,
-): Promise<MoviesResponse> {
+): Promise<RecommendationsResponse> {
   const params = new URLSearchParams({
     api_key: apiKey,
   });
@@ -134,6 +101,6 @@ export async function fetchSimilarMovies(
   const response = await fetch(
     `https://api.themoviedb.org/3/movie/${movieId}/recommendations?${params}`,
   );
-  if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+  if (!response.ok) throw new HttpError(response.status);
   return await response.json();
 }

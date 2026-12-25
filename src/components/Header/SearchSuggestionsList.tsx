@@ -1,7 +1,7 @@
 import EmptySearchIcon from "../Icons/EmptySearchIcon";
 import ExclamationIcon from "../Icons/ExclamationIcon";
 import LoadingDotsIcon from "../Icons/LoadingDotsIcon";
-import type { SearchMovie, SearchTV } from "../../types/shared";
+import type { SearchMovie, SearchTV } from "../../types/media";
 import SearchSuggestion from "./SearchSuggestion";
 import SearchIcon from "../Icons/SearchIcon";
 

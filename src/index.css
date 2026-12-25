@@ -4,6 +4,11 @@
   overflow-y: scroll;
 }
 
+:root:has(dialog:modal) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
 @keyframes animateLoadingDot {
   0%,
   80%,

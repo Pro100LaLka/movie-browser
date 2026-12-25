@@ -3,6 +3,7 @@ import { HeaderNavLink } from "./HeaderNavLink";
 import useScrolled from "../../hooks/useScrolled";
 import clsx from "clsx";
 import Search from "./Search";
+import logo from "../../assets/untitled.svg";
 
 export function Header() {
   const scrolled = useScrolled();
@@ -12,22 +13,24 @@ export function Header() {
   return (
     <header
       className={clsx(
-        "sticky top-0 z-50 flex justify-between gap-15 px-15 py-7 transition duration-300",
+        "sticky top-0 z-50 flex justify-between gap-6 px-15 py-7 transition duration-300",
         scrolled
           ? "bg-background/70 border-b border-white/10 backdrop-blur-lg backdrop-saturate-150"
           : "",
       )}
     >
-      <div className="flex items-center gap-25">
+      <div className="flex items-center gap-10 2xl:gap-20">
         <Link
           to="/"
-          className="focus-visible:outline-primary flex items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-3"
+          aria-label="Untitled"
+          className="focus-visible:outline-primary flex shrink-0 items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-3"
         >
-          <span className="text-foreground text-3xl font-medium tracking-[0.2em]">
+          <img src={logo} className="size-11" alt="" />
+          <span className="text-foreground hidden text-2xl font-medium tracking-[0.2em] xl:block">
             UNTITLED
           </span>
         </Link>
-        <nav className="flex items-center gap-15">
+        <nav className="flex items-center gap-8 whitespace-nowrap xl:gap-12 2xl:gap-15">
           <HeaderNavLink path={"/"} text={"Discover"} />
           <HeaderNavLink path={"/movies"} text={"Movies"} />
           <HeaderNavLink path={"/tv"} text={"TV Shows"} />

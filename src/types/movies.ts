@@ -1,13 +1,12 @@
-import type { Collection } from "./shared";
-
-export interface Genre {
-  id: number;
-  name: string;
-}
-
-export interface GenreResponse {
-  genres: Genre[];
-}
+import type {
+  Collection,
+  Genre,
+  MediaBatch,
+  MediaFilters,
+  MediaImages,
+  MediaResponse,
+  MediaVideo,
+} from "./media";
 
 interface MovieBase {
   backdrop_path: string;
@@ -25,21 +24,19 @@ export interface MovieSummary extends MovieBase {
   genre_ids: number[];
 }
 
-export interface MoviesResponse {
-  page: number;
-  results: MovieSummary[];
-  total_pages: number;
-  total_results: number;
-}
-
-export interface MovieBatch {
-  results: MovieSummary[];
-  endPage: number;
-  totalPages: number;
-  totalResults: number;
-}
+export type MoviesResponse = MediaResponse<MovieSummary>;
+export type MovieBatch = MediaBatch<MovieSummary>;
 
 export interface MovieDetails extends MovieBase {
+  images?: MediaImages;
+  release_dates?: {
+    results: Array<{
+      iso_3166_1: string;
+      release_dates: Array<{ type: number; certification: string }>;
+    }>;
+  };
+  original_title: string;
+  videos: { results: MediaVideo[] };
   genres: Genre[];
   imdb_id: string;
   tagline: string | null;
@@ -51,10 +48,4 @@ export interface MovieDetails extends MovieBase {
   belongs_to_collection: Collection;
 }
 
-export interface MovieFilters {
-  yearFrom: number;
-  yearTo: number;
-  runtimeMax: number;
-  ratingMin: number;
-  lang: string;
-}
+export type MovieFilters = MediaFilters;
