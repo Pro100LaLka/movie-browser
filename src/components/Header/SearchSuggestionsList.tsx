@@ -1,7 +1,7 @@
 import EmptySearchIcon from "../Icons/EmptySearchIcon";
 import ExclamationIcon from "../Icons/ExclamationIcon";
 import LoadingDotsIcon from "../Icons/LoadingDotsIcon";
-import type { SearchMovie, SearchTV } from "../../types/media";
+import type { SearchResult } from "../../types/media";
 import SearchSuggestion from "./SearchSuggestion";
 import SearchIcon from "../Icons/SearchIcon";
 
@@ -9,7 +9,7 @@ interface SearchSuggestionsListProps {
   query: string;
   isPending: boolean;
   isError: boolean;
-  results: (SearchMovie | SearchTV)[] | undefined;
+  results: SearchResult[] | undefined;
   setFocused: (isFocused: boolean) => void;
   refetch: () => void;
   onSearch: () => void;
@@ -63,7 +63,7 @@ function SearchSuggestionsList({
             <p className="text-foreground mt-3 text-lg font-medium">
               No results for "{query}"
             </p>
-            <p>Check the spelling or try a different title.</p>
+            <p>Check the spelling or try another title or name.</p>
           </li>
         ) : (
           <>

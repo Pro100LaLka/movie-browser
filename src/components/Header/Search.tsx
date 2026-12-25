@@ -40,10 +40,10 @@ function Search() {
     >
       <label className="bg-background/80 text-foreground border-border has-focus:outline-primary flex min-w-100 cursor-text items-center gap-4 rounded-lg border px-4 py-2.5 has-focus:outline-2">
         <SearchIcon />
-        <form onSubmit={handleSubmit}>
+        <form className="flex-1" onSubmit={handleSubmit}>
           <input
             className="placeholder:text-muted w-full focus:outline-none"
-            placeholder="Search for movies, TV shows..."
+            placeholder="Search movies, TV shows, people..."
             type="text"
             name="search-bar"
             ref={searchRef}

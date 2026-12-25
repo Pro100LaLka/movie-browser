@@ -81,7 +81,7 @@ export interface CreditsResponse {
 }
 
 // -------------------- Search --------------------
-export type SearchType = "multi" | MediaType;
+export type SearchType = "multi" | MediaType | "person";
 
 export interface SearchMovie extends MovieSummary {
   media_type: "movie";
@@ -93,6 +93,10 @@ export interface SearchTV extends TvSummary {
 
 export interface SearchPerson {
   media_type: "person";
+  id: number;
+  name: string;
+  profile_path: string | null;
+  known_for_department: string;
 }
 
 export type SearchResult = SearchMovie | SearchTV | SearchPerson;

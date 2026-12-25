@@ -1,21 +1,12 @@
 import { useState } from "react";
 import type { PersonDetails } from "../../types/person";
-import { formatDate } from "../../utils/format";
+import { formatDate, formatProfession } from "../../utils/format";
 import UserIcon from "../Icons/UserIcon";
 import ImdbLogo from "../Icons/ImdbLogo";
 import RedirectIcon from "../Icons/RedirectIcon";
 
-const professions: Record<string, string> = {
-  Acting: "Actor",
-  Directing: "Director",
-  Writing: "Writer",
-  Production: "Producer",
-  Editing: "Editor",
-};
-
 function PersonHeading({ person }: { person: PersonDetails }) {
   const [expanded, setExpanded] = useState(false);
-  const department = person.known_for_department;
   const biography = person.biography.trim();
   const shorten = biography.length > 360;
   const preview = biography.slice(0, 360).replace(/\s+\S*$/, "");
@@ -35,7 +26,7 @@ function PersonHeading({ person }: { person: PersonDetails }) {
       </div>
       <div className="min-w-0">
         <p className="text-primary text-sm font-semibold tracking-widest uppercase">
-          {professions[department] ?? department}
+          {formatProfession(person.known_for_department)}
         </p>
         <h1 className="font-barlow mt-2 text-6xl font-bold tracking-tight wrap-anywhere uppercase lg:text-8xl">
           {person.name}

@@ -2,6 +2,7 @@ import { HttpError } from "./HttpError";
 import type {
   MediaResponse,
   MediaSummary,
+  SearchPerson,
   SearchResponse,
   SearchType,
 } from "../types/media";
@@ -29,6 +30,18 @@ export async function fetchSearchResults(
   if (type === "multi") return await response.json();
 
   // Only multi-search includes media_type on each result.
+  if (type === "person") {
+    const data: MediaResponse<Omit<SearchPerson, "media_type">> =
+      await response.json();
+    return {
+      ...data,
+      results: data.results.map((person) => ({
+        ...person,
+        media_type: "person",
+      })),
+    };
+  }
+
   const data: MediaResponse<MediaSummary> = await response.json();
   return {
     ...data,

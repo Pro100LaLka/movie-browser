@@ -1,3 +1,15 @@
+const professions: Record<string, string> = {
+  Acting: "Actor",
+  Directing: "Director",
+  Writing: "Writer",
+  Production: "Producer",
+  Editing: "Editor",
+};
+
+export function formatProfession(department: string) {
+  return professions[department] || department || "Person";
+}
+
 export function formatDate(date: string | null) {
   if (!date) return "—";
 
