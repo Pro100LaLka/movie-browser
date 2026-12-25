@@ -34,7 +34,6 @@ export function Header() {
           <HeaderNavLink path={"/"} text={"Discover"} />
           <HeaderNavLink path={"/movies"} text={"Movies"} />
           <HeaderNavLink path={"/tv"} text={"TV Shows"} />
-          <HeaderNavLink path={"/watchlist"} text={"Watchlist"} />
         </nav>
       </div>
 

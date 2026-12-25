@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import type { TvDetails } from "../../../types/tv";
+import PersonLinks from "../PersonLinks";
 import { formatDate } from "../../../utils/format";
 
 const countries = new Intl.DisplayNames(["en"], { type: "region" });
@@ -15,7 +17,7 @@ function episodeLength(show: TvDetails) {
   return min === max ? `${min} min` : `${min}–${max} min`;
 }
 
-function Fact({ label, value }: { label: string; value: string | number }) {
+function Fact({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
       <dt className="text-muted text-sm font-normal">{label}</dt>
@@ -65,7 +67,7 @@ function TvFacts({ show }: { show: TvDetails }) {
         <dl className="mt-4 grid gap-5 sm:grid-cols-2">
           <Fact
             label="Created by"
-            value={show.created_by.map((person) => person.name).join(", ")}
+            value={<PersonLinks people={show.created_by} />}
           />
           <div className="min-w-0">
             <dt className="text-muted text-sm">Production</dt>

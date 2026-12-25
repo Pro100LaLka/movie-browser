@@ -39,7 +39,5 @@ export function selectKeyCredits(data: CreditsResponse): Credits {
 }
 
 export function selectSearchResults(data: InfiniteData<SearchResponse>) {
-  return data.pages
-    .flatMap((page) => page.results)
-    .filter((result) => result.media_type !== "person");
+  return data.pages.flatMap((page) => page.results);
 }

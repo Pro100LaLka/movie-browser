@@ -3,15 +3,17 @@ import clsx from "clsx";
 import LoadMore from "../components/Shared/LoadMore";
 import useSearchQuery from "../hooks/useSearchQuery";
 import MediaListSkeleton from "../components/Shared/MediaListSkeleton";
-import MediaList from "../components/Shared/MediaList";
+import MediaCard from "../components/Shared/MediaCard";
+import PersonCard from "../components/SearchPage/PersonCard";
 import StatusMessage from "../components/Shared/StatusMessage";
 import ExclamationIcon from "../components/Icons/ExclamationIcon";
 import EmptySearchIcon from "../components/Icons/EmptySearchIcon";
 
 const tabs = [
-  { type: "multi", label: "All", emptyMessage: "No titles found" },
+  { type: "multi", label: "All", emptyMessage: "No results found" },
   { type: "movie", label: "Movies", emptyMessage: "No movies found" },
   { type: "tv", label: "TV Shows", emptyMessage: "No TV shows found" },
+  { type: "person", label: "People", emptyMessage: "No people found" },
 ] as const;
 
 function SearchPage() {
@@ -48,8 +50,8 @@ function SearchPage() {
           message={activeTab.emptyMessage}
           recommendation={
             all
-              ? "Check the spelling or try a different title."
-              : "Try searching across movies and TV shows."
+              ? "Check the spelling or try another title or name."
+              : "Try searching across movies, TV shows and people."
           }
           buttonMessage={all ? "Browse movies" : "See all results"}
           buttonAction={() =>
@@ -59,14 +61,19 @@ function SearchPage() {
       );
     }
 
-    if (results?.length === 0)
-      return (
-        <p className="text-muted text-center">
-          Only people matched on these pages. Load more to look for titles.
-        </p>
-      );
-
-    return <MediaList mediaList={results} />;
+    return (
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-6">
+        {results?.map((result) => (
+          <li key={`${result.media_type}-${result.id}`}>
+            {result.media_type === "person" ? (
+              <PersonCard person={result} />
+            ) : (
+              <MediaCard media={result} />
+            )}
+          </li>
+        ))}
+      </ul>
+    );
   }
 
   return (
@@ -84,7 +91,7 @@ function SearchPage() {
         <div
           role="group"
           aria-label="Result type"
-          className="bg-surface border-border flex gap-0.5 rounded-xl border p-1"
+          className="bg-surface border-border flex flex-wrap gap-0.5 rounded-xl border p-1"
         >
           {tabs.map((tab) => (
             <button
