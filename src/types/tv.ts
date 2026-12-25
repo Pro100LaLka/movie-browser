@@ -32,6 +32,9 @@ export type TvFilters = MediaFilters;
 
 export interface TvDetails extends TvBase {
   images?: MediaImages;
+  content_ratings?: {
+    results: Array<{ iso_3166_1: string; rating: string }>;
+  };
   external_ids: { imdb_id: string | null };
   videos: { results: MediaVideo[] };
   genres: Genre[];

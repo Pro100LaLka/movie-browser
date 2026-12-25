@@ -70,7 +70,7 @@ export function fetchTvBatch(
 
 export function fetchTvDetails(seriesId: number): Promise<TvDetails> {
   const params = new URLSearchParams({
-    append_to_response: "external_ids,videos,images",
+    append_to_response: "external_ids,videos,images,content_ratings",
     include_image_language: "en,null",
   });
   return fetchTvData(`tv/${seriesId}`, params);

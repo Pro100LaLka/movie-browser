@@ -1,5 +1,6 @@
 import type { MovieDetails } from "../../../types/movies";
 import { formatMovieLength } from "../../../utils/format";
+import AgeRating from "../AgeRating";
 import OriginalTitle from "../OriginalTitle";
 
 interface MovieHeadingProps {
@@ -7,6 +8,15 @@ interface MovieHeadingProps {
 }
 
 function MovieHeading({ movieDetails }: MovieHeadingProps) {
+  const releases = movieDetails.release_dates?.results.find(
+    (country) => country.iso_3166_1 === "DE",
+  )?.release_dates;
+  // TMDB uses type 3 for theatrical releases.
+  const ageRating =
+    releases?.find((release) => release.type === 3 && release.certification)
+      ?.certification ??
+    releases?.find((release) => release.certification)?.certification;
+
   return (
     <>
       {movieDetails.tagline && (
@@ -21,7 +31,7 @@ function MovieHeading({ movieDetails }: MovieHeadingProps) {
         title={movieDetails.title}
         original={movieDetails.original_title}
       />
-      <div className="text-foreground mt-6 flex items-center gap-5">
+      <div className="text-foreground mt-6 flex flex-wrap items-center gap-5">
         {movieDetails.release_date && (
           <p className="text-xl">{movieDetails.release_date.slice(0, 4)}</p>
         )}
@@ -31,7 +41,8 @@ function MovieHeading({ movieDetails }: MovieHeadingProps) {
         {movieDetails.runtime !== 0 && (
           <p className="text-xl">{formatMovieLength(movieDetails.runtime)}</p>
         )}
-        <ul className="ml-4 flex gap-2">
+        <AgeRating rating={ageRating} />
+        <ul className="flex flex-wrap gap-2">
           {movieDetails.genres.map((genre) => (
             <li
               key={genre.id}

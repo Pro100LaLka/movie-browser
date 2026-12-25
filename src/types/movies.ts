@@ -29,6 +29,12 @@ export type MovieBatch = MediaBatch<MovieSummary>;
 
 export interface MovieDetails extends MovieBase {
   images?: MediaImages;
+  release_dates?: {
+    results: Array<{
+      iso_3166_1: string;
+      release_dates: Array<{ type: number; certification: string }>;
+    }>;
+  };
   original_title: string;
   videos: { results: MediaVideo[] };
   genres: Genre[];
