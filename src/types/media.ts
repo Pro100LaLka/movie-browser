@@ -97,6 +97,7 @@ export interface SearchPerson {
   name: string;
   profile_path: string | null;
   known_for_department: string;
+  known_for?: (SearchMovie | SearchTV)[];
 }
 
 export type SearchResult = SearchMovie | SearchTV | SearchPerson;

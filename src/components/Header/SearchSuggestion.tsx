@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import clsx from "clsx";
 import type { SearchResult } from "../../types/media";
 import { formatProfession } from "../../utils/format";
 import UserIcon from "../Icons/UserIcon";
@@ -17,12 +18,17 @@ function SearchSuggestion({ result, setFocused }: SearchSuggestionProps) {
     <Link
       onClick={() => setFocused(false)}
       to={`/${path}/${result.id}`}
-      className="hover:bg-surface-hover hover:border-l-primary line-clamp-2 flex items-center gap-4 rounded-md border-l-6 border-l-transparent px-3 py-1.5"
+      className="hover:bg-surface-hover hover:border-l-primary flex min-h-19.5 items-center gap-4 rounded-md border-l-6 border-l-transparent px-3 py-1.5"
     >
-      <div className="bg-surface-hover text-border-hover grid aspect-2/3 w-13 shrink-0 place-items-center overflow-hidden rounded-lg text-[6px]">
+      <div
+        className={clsx(
+          "bg-surface-hover text-border-hover grid w-13 shrink-0 place-items-center overflow-hidden text-[6px]",
+          isPerson ? "aspect-square rounded-full" : "aspect-2/3 rounded-lg",
+        )}
+      >
         {image ? (
           <img
-            className="size-full object-cover"
+            className="size-full object-cover object-[center_32%]"
             src={`https://image.tmdb.org/t/p/w185${image}`}
             alt=""
           />
