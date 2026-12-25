@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { MediaVideo } from "../../types/media";
+import type { MediaType, MediaVideo } from "../../types/media";
 import BookmarkIcon from "../Icons/BookmarkIcon";
 import ImdbLogo from "../Icons/ImdbLogo";
 import PlayIcon from "../Icons/PlayIcon";
@@ -8,11 +8,15 @@ import ShareIcon from "../Icons/ShareIcon";
 
 interface PrimaryActionsProps {
   imdbId: string | null;
-  isTv?: boolean;
+  mediaType: MediaType;
   videos?: MediaVideo[];
 }
 
-function PrimaryActions({ imdbId, isTv, videos = [] }: PrimaryActionsProps) {
+function PrimaryActions({
+  imdbId,
+  mediaType,
+  videos = [],
+}: PrimaryActionsProps) {
   const [copied, setCopied] = useState(false);
   const trailers = videos.filter(
     (video) =>
@@ -42,7 +46,7 @@ function PrimaryActions({ imdbId, isTv, videos = [] }: PrimaryActionsProps) {
           Watch trailer
         </a>
       )}
-      {!isTv && (
+      {mediaType === "movie" && (
         <button className="text-foreground hover:bg-surface border-border hover:border-border-hover active:bg-surface-hover active:border-border-active outline-primary flex cursor-pointer items-center justify-center gap-4 rounded-lg border-2 px-5 py-2.5 font-semibold outline-offset-3 focus-visible:outline-2">
           <BookmarkIcon />
           Add to watchlist

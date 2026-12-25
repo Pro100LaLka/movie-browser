@@ -10,14 +10,14 @@ import {
 import { GenreList } from "../components/BrowsePage/GenreList";
 import { useQuery } from "@tanstack/react-query";
 import type { Genre, MediaType } from "../types/media";
-import MediaListSkeleton from "../components/MediaListSkeleton";
-import MediaList from "../components/MediaList";
-import LoadMore from "../components/BrowsePage/LoadMore";
+import MediaListSkeleton from "../components/Shared/MediaListSkeleton";
+import MediaList from "../components/Shared/MediaList";
+import LoadMore from "../components/Shared/LoadMore";
 import FilterPanel from "../components/BrowsePage/FilterPanel";
 import useMediaFilters from "../hooks/useMediaFilters";
 import ActiveFilters from "../components/BrowsePage/ActiveFilters";
 import useMediaQuery from "../hooks/useMediaQuery";
-import StatusMessage from "../components/StatusMessage";
+import StatusMessage from "../components/Shared/StatusMessage";
 import ExclamationIcon from "../components/Icons/ExclamationIcon";
 import FilterIcon from "../components/Icons/FilterIcon";
 import { fetchMediaGenres } from "../api/media";

@@ -1,6 +1,6 @@
 import type { MediaSummary } from "../../types/media";
-import MediaCard from "../MediaCard";
-import HorizontalScroller from "../HorizontalScroller";
+import MediaCard from "../Shared/MediaCard";
+import HorizontalScroller from "../Shared/HorizontalScroller";
 import SimilarSkeleton from "./SimilarSkeleton";
 
 interface SimilarListProps {

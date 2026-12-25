@@ -1,6 +1,6 @@
 import { Route, Routes } from "react-router";
-import { Layout } from "./components/Layout";
-import HomePage from "./pages/HomePage";
+import { Layout } from "./components/Shared/Layout";
+import DiscoverPage from "./pages/DiscoverPage";
 import BrowsePage from "./pages/BrowsePage";
 import NotFoundPage from "./pages/NotFoundPage";
 import DetailsPage from "./pages/DetailsPage";
@@ -10,7 +10,7 @@ function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<HomePage />}></Route>
+        <Route index element={<DiscoverPage />}></Route>
         <Route
           path="movies"
           element={<BrowsePage key="movie" mediaType="movie" />}

@@ -1,4 +1,8 @@
-function MovieDetailsSkeleton({ isTv }: { isTv?: boolean }) {
+import type { MediaType } from "../../types/media";
+
+function DetailsSkeleton({ mediaType }: { mediaType: MediaType }) {
+  const isTv = mediaType === "tv";
+
   return (
     <div role="status">
       <span className="sr-only">
@@ -61,4 +65,4 @@ function MovieDetailsSkeleton({ isTv }: { isTv?: boolean }) {
   );
 }
 
-export default MovieDetailsSkeleton;
+export default DetailsSkeleton;

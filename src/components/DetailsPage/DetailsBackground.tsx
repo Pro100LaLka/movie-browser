@@ -1,7 +1,7 @@
 import { useState } from "react";
 import clsx from "clsx";
 
-export function MovieBackground({ backdropPath }: { backdropPath: string }) {
+export function DetailsBackground({ backdropPath }: { backdropPath: string }) {
   const [isLoaded, setIsLoaded] = useState(false);
 
   return (

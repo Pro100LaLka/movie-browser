@@ -1,5 +1,5 @@
 import { Outlet } from "react-router";
-import { Header } from "./Header/Header";
+import { Header } from "../Header/Header";
 import BackToTopBtn from "./BackToTopBtn";
 
 export function Layout() {

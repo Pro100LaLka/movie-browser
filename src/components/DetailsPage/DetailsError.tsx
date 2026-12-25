@@ -1,7 +1,7 @@
-import { HttpError } from "../api/HttpError";
-import NotFoundPage from "../pages/NotFoundPage";
-import ExclamationIcon from "./Icons/ExclamationIcon";
-import StatusMessage from "./StatusMessage";
+import { HttpError } from "../../api/HttpError";
+import NotFoundPage from "../../pages/NotFoundPage";
+import ExclamationIcon from "../Icons/ExclamationIcon";
+import StatusMessage from "../Shared/StatusMessage";
 
 interface DetailsErrorProps {
   error: Error;

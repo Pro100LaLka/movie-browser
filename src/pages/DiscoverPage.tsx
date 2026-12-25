@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { HomeBackground } from "../components/HomePage/HeroBackground";
-import HeroMovie from "../components/HomePage/HeroMovie";
+import { HeroBackground } from "../components/DiscoverPage/HeroBackground";
+import HeroMovie from "../components/DiscoverPage/HeroMovie";
 import {
   DEFAULT_MEDIA_FILTERS,
   UNSELECTED_GENRE,
@@ -10,11 +10,11 @@ import {
 } from "../constants/media";
 import SortDropdown from "../components/BrowsePage/SortDropdown";
 import { GenreList } from "../components/BrowsePage/GenreList";
-import MediaList from "../components/MediaList";
-import MediaListSkeleton from "../components/MediaListSkeleton";
+import MediaList from "../components/Shared/MediaList";
+import MediaListSkeleton from "../components/Shared/MediaListSkeleton";
 import type { Genre } from "../types/media";
 import SelectedGenre from "../components/BrowsePage/SelectedGenre";
-import LoadMore from "../components/BrowsePage/LoadMore";
+import LoadMore from "../components/Shared/LoadMore";
 import useMovieDetailsQuery from "../hooks/useMovieDetailsQuery";
 import { useSearchParams } from "react-router";
 import useMediaQuery from "../hooks/useMediaQuery";
@@ -22,7 +22,7 @@ import { fetchMediaGenres } from "../api/media";
 
 const heroMovieNumber = 0;
 
-function HomePage() {
+function DiscoverPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const sortParam = searchParams.get("sort");
@@ -90,7 +90,7 @@ function HomePage() {
   return (
     <>
       <h1 className="sr-only">Discover movies</h1>
-      <HomeBackground
+      <HeroBackground
         key={heroMovieSum?.backdrop_path}
         backdropPath={heroMovieSum?.backdrop_path}
       />
@@ -145,4 +145,4 @@ function HomePage() {
   );
 }
 
-export default HomePage;
+export default DiscoverPage;

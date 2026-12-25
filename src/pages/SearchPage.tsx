@@ -1,10 +1,10 @@
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import clsx from "clsx";
-import LoadMore from "../components/BrowsePage/LoadMore";
+import LoadMore from "../components/Shared/LoadMore";
 import useSearchQuery from "../hooks/useSearchQuery";
-import MediaListSkeleton from "../components/MediaListSkeleton";
-import MediaList from "../components/MediaList";
-import StatusMessage from "../components/StatusMessage";
+import MediaListSkeleton from "../components/Shared/MediaListSkeleton";
+import MediaList from "../components/Shared/MediaList";
+import StatusMessage from "../components/Shared/StatusMessage";
 import ExclamationIcon from "../components/Icons/ExclamationIcon";
 import EmptySearchIcon from "../components/Icons/EmptySearchIcon";
 

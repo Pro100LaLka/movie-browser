@@ -1,6 +1,6 @@
 import { useState } from "react";
-import CheckIcon from "./Icons/CheckIcon";
-import CopyIcon from "./Icons/CopyIcon";
+import CheckIcon from "../Icons/CheckIcon";
+import CopyIcon from "../Icons/CopyIcon";
 
 interface OriginalTitleProps {
   title: string;

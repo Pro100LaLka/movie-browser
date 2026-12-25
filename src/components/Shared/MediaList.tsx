@@ -1,4 +1,4 @@
-import type { MediaSummary } from "../types/media";
+import type { MediaSummary } from "../../types/media";
 import MediaCard from "./MediaCard";
 
 interface MediaListProps {

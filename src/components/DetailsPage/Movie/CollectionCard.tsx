@@ -1,5 +1,5 @@
-import type { Collection } from "../../types/media";
-import ArrowIcon from "../Icons/ArrowIcon";
+import type { Collection } from "../../../types/media";
+import ArrowIcon from "../../Icons/ArrowIcon";
 
 interface CollectionCardProps {
   collection: Collection;

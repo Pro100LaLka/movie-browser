@@ -1,19 +1,19 @@
-import useMovieDetailsQuery from "../../hooks/useMovieDetailsQuery";
-import CastList from "./CastList";
-import { MovieBackground } from "./MovieBackground";
-import Breadcrumbs from "./Breadcrumbs";
-import Poster from "./Poster";
-import RatingCard from "./RatingCard";
-import PrimaryActions from "./PrimaryActions";
+import useMovieDetailsQuery from "../../../hooks/useMovieDetailsQuery";
+import CastList from "../CastList";
+import { DetailsBackground } from "../DetailsBackground";
+import Breadcrumbs from "../Breadcrumbs";
+import Poster from "../Poster";
+import RatingCard from "../RatingCard";
+import PrimaryActions from "../PrimaryActions";
 import MovieHeading from "./MovieHeading";
 import { useQuery } from "@tanstack/react-query";
-import { fetchCredits, fetchSimilarMovies } from "../../api/movies";
-import { selectKeyCredits } from "../../utils/select";
+import { fetchCredits, fetchSimilarMovies } from "../../../api/movies";
+import { selectKeyCredits } from "../../../utils/select";
 import MovieFacts from "./MovieFacts";
 import CollectionCard from "./CollectionCard";
-import SimilarList from "./SimilarList";
+import SimilarList from "../SimilarList";
 import DetailsError from "../DetailsError";
-import MovieDetailsSkeleton from "./MovieDetailsSkeleton";
+import DetailsSkeleton from "../DetailsSkeleton";
 
 function MovieDetails({ id }: { id: number }) {
   const movieDetailsQuery = useMovieDetailsQuery(id);
@@ -37,7 +37,7 @@ function MovieDetails({ id }: { id: number }) {
     gcTime: 1000 * 60 * 60,
   });
 
-  if (movieDetailsQuery.isPending) return <MovieDetailsSkeleton />;
+  if (movieDetailsQuery.isPending) return <DetailsSkeleton mediaType="movie" />;
 
   if (movieDetailsQuery.isLoadingError)
     return (
@@ -60,12 +60,12 @@ function MovieDetails({ id }: { id: number }) {
 
   return (
     <>
-      <MovieBackground
+      <DetailsBackground
         backdropPath={movieDetails.backdrop_path}
         key={movieDetails.backdrop_path}
       />
       <div className="mt-5">
-        <Breadcrumbs title={movieDetails.title} />
+        <Breadcrumbs mediaType="movie" title={movieDetails.title} />
       </div>
 
       <div className="mx-auto mt-10 grid max-w-7xl grid-cols-[350px_1fr] gap-x-15">
@@ -80,6 +80,7 @@ function MovieDetails({ id }: { id: number }) {
           <MovieHeading movieDetails={movieDetails} />
           <div className="mt-6">
             <PrimaryActions
+              mediaType="movie"
               imdbId={movieDetails.imdb_id}
               videos={movieDetails.videos?.results}
             />

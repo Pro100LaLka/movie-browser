@@ -1,4 +1,4 @@
-import MediaCardSkeleton from "../MediaCardSkeleton";
+import MediaCardSkeleton from "../Shared/MediaCardSkeleton";
 
 function SimilarSkeleton() {
   return (

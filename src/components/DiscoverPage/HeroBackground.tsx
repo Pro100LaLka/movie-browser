@@ -1,7 +1,7 @@
 import { useState } from "react";
 import clsx from "clsx";
 
-export function HomeBackground({
+export function HeroBackground({
   backdropPath,
 }: {
   backdropPath: string | undefined;

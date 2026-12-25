@@ -1,5 +1,5 @@
-import type { MovieDetails } from "../../types/movies";
-import { formatMovieLength } from "../../utils/format";
+import type { MovieDetails } from "../../../types/movies";
+import { formatMovieLength } from "../../../utils/format";
 import OriginalTitle from "../OriginalTitle";
 
 interface MovieHeadingProps {

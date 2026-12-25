@@ -1,7 +1,7 @@
 import { useParams } from "react-router";
 import NotFoundPage from "./NotFoundPage";
-import MovieDetails from "../components/MovieDetailsPage/MovieDetails";
-import TvDetails from "../components/TvDetails";
+import MovieDetails from "../components/DetailsPage/Movie/MovieDetails";
+import TvDetails from "../components/DetailsPage/Tv/TvDetails";
 import type { MediaType } from "../types/media";
 
 function DetailsPage({ mediaType }: { mediaType: MediaType }) {

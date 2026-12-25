@@ -1,4 +1,4 @@
-import type { TvDetails } from "../types/tv";
+import type { TvDetails } from "../../../types/tv";
 
 const countries = new Intl.DisplayNames(["en"], { type: "region" });
 const languages = new Intl.DisplayNames(["en"], { type: "language" });

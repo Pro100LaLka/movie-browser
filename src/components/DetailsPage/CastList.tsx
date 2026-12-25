@@ -1,6 +1,6 @@
 import type { Cast } from "../../types/media";
 import type { TvCast } from "../../types/tv";
-import HorizontalScroller from "../HorizontalScroller";
+import HorizontalScroller from "../Shared/HorizontalScroller";
 import UserIcon from "../Icons/UserIcon";
 import CastSkeleton from "./CastSkeleton";
 

@@ -1,10 +1,10 @@
 import { Link } from "react-router";
 import clsx from "clsx";
-import type { MediaSummary } from "../types/media";
-import { formatRating } from "../utils/format";
-import MovieIcon from "./Icons/MovieIcon";
-import StarIcon from "./Icons/StarIcon";
-import TvIcon from "./Icons/TvIcon";
+import type { MediaSummary } from "../../types/media";
+import { formatRating } from "../../utils/format";
+import MovieIcon from "../Icons/MovieIcon";
+import StarIcon from "../Icons/StarIcon";
+import TvIcon from "../Icons/TvIcon";
 
 interface MediaCardProps {
   media: MediaSummary;

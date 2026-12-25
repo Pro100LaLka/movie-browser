@@ -1,5 +1,5 @@
-import type { MovieDetails } from "../../types/movies";
-import type { Credits } from "../../utils/select";
+import type { MovieDetails } from "../../../types/movies";
+import type { Credits } from "../../../utils/select";
 
 interface MovieFactsProps {
   credits: Credits | undefined;
