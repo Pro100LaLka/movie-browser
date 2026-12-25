@@ -5,6 +5,7 @@ import BrowsePage from "./pages/BrowsePage";
 import NotFoundPage from "./pages/NotFoundPage";
 import DetailsPage from "./pages/DetailsPage";
 import SearchPage from "./pages/SearchPage";
+import PersonDetailsPage from "./pages/PersonDetailsPage";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Route path="tv" element={<BrowsePage key="tv" mediaType="tv" />} />
         <Route path="movies/:id" element={<DetailsPage mediaType="movie" />} />
         <Route path="tv/:id" element={<DetailsPage mediaType="tv" />} />
+        <Route path="person/:id" element={<PersonDetailsPage />} />
         <Route path="search" element={<SearchPage />}></Route>
         <Route path="*" element={<NotFoundPage />}></Route>
       </Route>
