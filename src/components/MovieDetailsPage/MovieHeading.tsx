@@ -1,5 +1,6 @@
 import type { MovieDetails } from "../../types/movies";
 import { formatMovieLength } from "../../utils/format";
+import OriginalTitle from "../OriginalTitle";
 
 interface MovieHeadingProps {
   movieDetails: MovieDetails;
@@ -16,6 +17,10 @@ function MovieHeading({ movieDetails }: MovieHeadingProps) {
       <h1 className="text-foreground font-barlow mt-2 origin-left text-8xl font-bold tracking-tight text-balance uppercase">
         {movieDetails.title}
       </h1>
+      <OriginalTitle
+        title={movieDetails.title}
+        original={movieDetails.original_title}
+      />
       <div className="text-foreground mt-6 flex items-center gap-5">
         {movieDetails.release_date && (
           <p className="text-xl">{movieDetails.release_date.slice(0, 4)}</p>

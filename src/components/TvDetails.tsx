@@ -5,6 +5,7 @@ import CastList from "./MovieDetailsPage/CastList";
 import SimilarList from "./MovieDetailsPage/SimilarList";
 import PrimaryActions from "./MovieDetailsPage/PrimaryActions";
 import TvFacts from "./TvFacts";
+import OriginalTitle from "./OriginalTitle";
 import DetailsError from "./DetailsError";
 import { MovieBackground } from "./MovieDetailsPage/MovieBackground";
 import MovieDetailsSkeleton from "./MovieDetailsPage/MovieDetailsSkeleton";
@@ -84,6 +85,7 @@ function TvDetails({ id }: { id: number }) {
           <h1 className="font-barlow mt-2 text-6xl font-bold tracking-tight text-balance wrap-anywhere uppercase lg:text-8xl">
             {show.name}
           </h1>
+          <OriginalTitle title={show.name} original={show.original_name} />
           <div className="mt-6 flex flex-wrap items-center gap-5">
             {firstYear && (
               <p className="text-xl">
