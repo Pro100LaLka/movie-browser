@@ -1,5 +1,6 @@
 import type { MovieDetails } from "../../../types/movies";
 import type { Credits } from "../../../utils/select";
+import PersonLinks from "../PersonLinks";
 
 interface MovieFactsProps {
   credits: Credits | undefined;
@@ -9,25 +10,23 @@ interface MovieFactsProps {
 function MovieFacts({ credits, movieDetails }: MovieFactsProps) {
   return (
     <ul className="border-border grid grid-cols-3 items-center gap-y-5 border-y py-5">
-      {credits && credits?.directors.length !== 0 && (
+      {credits && credits.directors.length > 0 && (
         <li>
           <p className="text-muted text-sm">
-            Director
-            {credits?.directors && credits?.directors.length > 1 && "s"}
+            {credits.directors.length > 1 ? "Directors" : "Director"}
           </p>
           <p className="text-foreground">
-            {credits?.directors.map((director) => director.name).join(", ")}
+            <PersonLinks people={credits.directors} />
           </p>
         </li>
       )}
-      {credits && credits?.writers.length !== 0 && (
+      {credits && credits.writers.length > 0 && (
         <li>
           <p className="text-muted text-sm">
-            Writer
-            {credits?.writers && credits?.writers.length > 1 && "s"}
+            {credits.writers.length > 1 ? "Writers" : "Writer"}
           </p>
           <p className="text-foreground">
-            {credits?.writers.map((writer) => writer.name).join(", ")}
+            <PersonLinks people={credits.writers} />
           </p>
         </li>
       )}
