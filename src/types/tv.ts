@@ -67,6 +67,11 @@ export interface SeasonDetails extends SeasonBase {
   episodes: Episode[];
 }
 
+export interface EpisodeSelection {
+  season: number;
+  number: number;
+}
+
 export interface Episode {
   id: number;
   name: string;

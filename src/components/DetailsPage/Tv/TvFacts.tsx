@@ -1,18 +1,8 @@
 import type { TvDetails } from "../../../types/tv";
+import { formatDate } from "../../../utils/format";
 
 const countries = new Intl.DisplayNames(["en"], { type: "region" });
 const languages = new Intl.DisplayNames(["en"], { type: "language" });
-
-function formatDate(date: string | null) {
-  if (!date) return "—";
-
-  return new Date(date).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-}
 
 function episodeLength(show: TvDetails) {
   const lengths = show.episode_run_time.filter((minutes) => minutes > 0);

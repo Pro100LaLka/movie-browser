@@ -1,3 +1,6 @@
+import { useState } from "react";
+import type { EpisodeSelection } from "../../../types/tv";
+import EpisodePicker from "./EpisodePicker";
 import { useQuery } from "@tanstack/react-query";
 import {
   fetchSimilarTvShows,
@@ -17,6 +20,8 @@ import Poster from "../Poster";
 import RatingCard from "../RatingCard";
 
 function TvDetails({ id }: { id: number }) {
+  const [selectedEpisode, setSelectedEpisode] =
+    useState<EpisodeSelection | null>(null);
   const tvQuery = useQuery({
     queryKey: ["tv", id],
     queryFn: () => fetchTvDetails(id),
@@ -54,6 +59,12 @@ function TvDetails({ id }: { id: number }) {
     );
 
   const show = tvQuery.data;
+  const seasons = show.seasons.filter((season) => season.episode_count > 0);
+  const firstSeason =
+    seasons.find((season) => season.season_number > 0) ?? seasons[0];
+  const episode =
+    selectedEpisode ??
+    (firstSeason && { season: firstSeason.season_number, number: 1 });
   const cast = creditsQuery.data ?? [];
   const similar = similarQuery.data?.results ?? [];
   return (
@@ -77,10 +88,20 @@ function TvDetails({ id }: { id: number }) {
         </div>
         <div className="text-foreground">
           <TvHeading show={show} />
+          {episode && (
+            <EpisodePicker
+              showName={show.name}
+              id={id}
+              seasons={seasons}
+              selected={episode}
+              onSelect={setSelectedEpisode}
+            />
+          )}
           <div className="mt-6">
             <PrimaryActions
               id={id}
               mediaType="tv"
+              episode={episode}
               imdbId={show.external_ids?.imdb_id}
               videos={show.videos?.results}
             />

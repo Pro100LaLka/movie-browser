@@ -1,17 +1,17 @@
 import { useRef, useState } from "react";
 import logo from "../../assets/untitled.svg";
-import type { MediaType } from "../../types/media";
+import type { EpisodeSelection } from "../../types/tv";
 import PlayIcon from "../Icons/PlayIcon";
 import RedirectIcon from "../Icons/RedirectIcon";
 
 interface WatchButtonProps {
   url: string;
-  mediaType: MediaType;
+  episode?: EpisodeSelection;
 }
 
 const storageKey = "movie-browser:skip-watch-warning";
 
-function WatchButton({ url, mediaType }: WatchButtonProps) {
+function WatchButton({ url, episode }: WatchButtonProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [remember, setRemember] = useState(false);
 
@@ -51,8 +51,10 @@ function WatchButton({ url, mediaType }: WatchButtonProps) {
       >
         <PlayIcon />
         Watch
-        {mediaType === "tv" && (
-          <span className="text-sm opacity-75">S1 E1</span>
+        {episode && (
+          <span className="text-sm opacity-75">
+            S{episode.season} E{episode.number}
+          </span>
         )}
       </button>
 

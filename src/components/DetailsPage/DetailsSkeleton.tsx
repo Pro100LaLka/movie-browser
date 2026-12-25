@@ -36,7 +36,8 @@ function DetailsSkeleton({ mediaType }: { mediaType: MediaType }) {
               <div className="skeleton h-4 w-3/5 rounded" />
             </div>
 
-            <div className="mt-7 flex gap-3 overflow-hidden">
+            {isTv && <div className="skeleton mt-6 h-11 w-52 rounded-lg" />}
+            <div className="mt-6 flex gap-3 overflow-hidden">
               {import.meta.env.VITE_ENABLE_WATCH !== "false" && (
                 <div className="skeleton h-13 w-64 rounded-lg" />
               )}

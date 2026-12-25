@@ -14,7 +14,7 @@ function DetailsPage({ mediaType }: { mediaType: MediaType }) {
   return mediaType === "movie" ? (
     <MovieDetails id={mediaId} />
   ) : (
-    <TvDetails id={mediaId} />
+    <TvDetails key={mediaId} id={mediaId} />
   );
 }
 

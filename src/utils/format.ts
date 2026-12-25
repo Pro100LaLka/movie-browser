@@ -1,3 +1,14 @@
+export function formatDate(date: string | null) {
+  if (!date) return "—";
+
+  return new Date(date).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 export function formatRating(vote_average: number) {
   return (Math.round(vote_average * 10) / 10).toFixed(1);
 }

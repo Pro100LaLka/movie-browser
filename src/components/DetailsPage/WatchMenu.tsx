@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import type { MediaType } from "../../types/media";
+import type { EpisodeSelection } from "../../types/tv";
 import { getWatchUrl } from "../../utils/watch";
 import ArrowIcon from "../Icons/ArrowIcon";
 import CheckIcon from "../Icons/CheckIcon";
@@ -9,6 +10,7 @@ import WatchButton from "./WatchButton";
 interface WatchMenuProps {
   id: number;
   mediaType: MediaType;
+  episode?: EpisodeSelection;
 }
 
 const servers = [1, 2, 3];
@@ -25,7 +27,7 @@ function getPreferredServer() {
   return 1;
 }
 
-function WatchMenu({ id, mediaType }: WatchMenuProps) {
+function WatchMenu({ id, mediaType, episode }: WatchMenuProps) {
   const [server, setServer] = useState(getPreferredServer);
   const [isOpen, setIsOpen] = useState(false);
   const [showMore, setShowMore] = useState(false);
@@ -95,8 +97,8 @@ function WatchMenu({ id, mediaType }: WatchMenuProps) {
   return (
     <div className="text-on-primary relative flex min-h-13">
       <WatchButton
-        url={getWatchUrl(mediaType, id, server)}
-        mediaType={mediaType}
+        url={getWatchUrl(mediaType, id, server, episode)}
+        episode={episode}
       />
       <div
         ref={menuRef}

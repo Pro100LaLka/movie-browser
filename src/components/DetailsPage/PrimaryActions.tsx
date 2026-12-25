@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { EpisodeSelection } from "../../types/tv";
 import type { MediaType, MediaVideo } from "../../types/media";
 import WatchMenu from "./WatchMenu";
 import ImdbLogo from "../Icons/ImdbLogo";
@@ -10,6 +11,7 @@ interface PrimaryActionsProps {
   id: number;
   imdbId: string | null;
   mediaType: MediaType;
+  episode?: EpisodeSelection;
   videos?: MediaVideo[];
 }
 
@@ -17,6 +19,7 @@ function PrimaryActions({
   id,
   imdbId,
   mediaType,
+  episode,
   videos = [],
 }: PrimaryActionsProps) {
   const [copied, setCopied] = useState(false);
@@ -37,9 +40,10 @@ function PrimaryActions({
 
   return (
     <div className="flex w-full flex-wrap gap-3">
-      {import.meta.env.VITE_ENABLE_WATCH !== "false" && (
-        <WatchMenu id={id} mediaType={mediaType} />
-      )}
+      {import.meta.env.VITE_ENABLE_WATCH !== "false" &&
+        (mediaType === "movie" || episode) && (
+          <WatchMenu id={id} mediaType={mediaType} episode={episode} />
+        )}
       {trailer && (
         <a
           href={`https://www.youtube.com/watch?v=${trailer.key}`}
