@@ -41,6 +41,5 @@ export function selectKeyCredits(data: CreditsResponse): Credits {
 export function selectSearchResults(data: InfiniteData<SearchResponse>) {
   return data.pages
     .flatMap((page) => page.results)
-    .filter((result) => result.media_type !== "person")
-    .sort((a, b) => b.vote_count - a.vote_count);
+    .filter((result) => result.media_type !== "person");
 }
