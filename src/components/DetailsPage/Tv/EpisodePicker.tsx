@@ -6,6 +6,9 @@ import { formatDate } from "../../../utils/format";
 import ArrowIcon from "../../Icons/ArrowIcon";
 import CheckIcon from "../../Icons/CheckIcon";
 
+const stepButtonClass =
+  "bg-surface border-border hover:enabled:bg-surface-hover hover:enabled:border-border-hover focus-visible:outline-primary grid size-11 cursor-pointer place-items-center rounded-lg border outline-offset-3 focus-visible:outline-2 disabled:cursor-default disabled:opacity-40";
+
 interface EpisodePickerProps {
   id: number;
   showName: string;
@@ -27,6 +30,25 @@ function EpisodePicker({
   const [draft, setDraft] = useState(selected);
 
   const seasonQuery = useSeasonQuery(id, season, isOpen);
+
+  const index = seasons.findIndex((s) => s.season_number === selected.season);
+  const currentSeason = seasons[index];
+  const previousSeason = seasons[index - 1];
+  const nextSeason = seasons[index + 1];
+
+  const previousEpisode =
+    currentSeason &&
+    (selected.number > 1
+      ? { ...selected, number: selected.number - 1 }
+      : previousSeason && {
+          season: previousSeason.season_number,
+          number: previousSeason.episode_count,
+        });
+  const nextEpisode =
+    currentSeason &&
+    (selected.number < currentSeason.episode_count
+      ? { ...selected, number: selected.number + 1 }
+      : nextSeason && { season: nextSeason.season_number, number: 1 });
 
   const episodes = seasonQuery.data?.episodes ?? [];
   const canSelect =
@@ -112,25 +134,47 @@ function EpisodePicker({
 
   return (
     <>
-      <button
-        onClick={openPicker}
-        aria-haspopup="dialog"
-        className="bg-surface border-border hover:bg-surface-hover hover:border-border-hover focus-visible:outline-primary mt-6 flex h-11 cursor-pointer items-center gap-3 rounded-lg border px-4 font-medium outline-offset-3 focus-visible:outline-2"
-      >
-        <svg
-          aria-hidden="true"
-          className="size-5"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
+      <div className="mt-6 flex flex-wrap items-center gap-2">
+        <button
+          onClick={openPicker}
+          aria-haspopup="dialog"
+          className="bg-surface border-border hover:bg-surface-hover hover:border-border-hover focus-visible:outline-primary flex h-11 cursor-pointer items-center gap-3 rounded-lg border px-4 font-medium outline-offset-3 focus-visible:outline-2"
         >
-          <path d="M4 5h16M4 12h16M4 19h16" />
-        </svg>
-        Episodes · S{selected.season} E{selected.number}
-        <ArrowIcon direction="down" />
-      </button>
+          <svg
+            aria-hidden="true"
+            className="size-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            <path d="M4 5h16M4 12h16M4 19h16" />
+          </svg>
+          Episodes · S{selected.season} E{selected.number}
+          <ArrowIcon direction="down" />
+        </button>
+        <div className="flex gap-1.25">
+          <button
+            aria-label="Previous episode"
+            title="Previous episode"
+            className={stepButtonClass}
+            disabled={!previousEpisode}
+            onClick={() => previousEpisode && onSelect(previousEpisode)}
+          >
+            <ArrowIcon direction="left" />
+          </button>
+          <button
+            aria-label="Next episode"
+            title="Next episode"
+            className={stepButtonClass}
+            disabled={!nextEpisode}
+            onClick={() => nextEpisode && onSelect(nextEpisode)}
+          >
+            <ArrowIcon direction="right" />
+          </button>
+        </div>
+      </div>
 
       <dialog
         ref={dialogRef}
