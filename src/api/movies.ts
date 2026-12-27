@@ -18,7 +18,7 @@ export async function fetchMovies(
   page: number,
 ): Promise<MoviesResponse> {
   const minVotes = Math.max(
-    sorting === "highest rated" ? 1000 : 0,
+    sorting === "highest rated" ? 5000 : 0,
     filters.ratingMin > 0 ? 100 : 0,
   );
 

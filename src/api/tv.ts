@@ -52,7 +52,7 @@ export function fetchTvShows(
     params.set("vote_average.gte", String(filters.ratingMin));
     params.set("vote_count.gte", "100");
   }
-  if (sorting === "highest rated") params.set("vote_count.gte", "1000");
+  if (sorting === "highest rated") params.set("vote_count.gte", "2000");
 
   return fetchTvData("discover/tv", params);
 }
