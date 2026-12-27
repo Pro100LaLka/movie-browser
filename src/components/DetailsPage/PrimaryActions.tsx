@@ -1,4 +1,5 @@
 import { useState } from "react";
+import getTrailer from "../../utils/getTrailer";
 import type { EpisodeSelection, TvDetails } from "../../types/tv";
 import type { MovieDetails } from "../../types/movies";
 import StickyWatchBar from "./StickyWatchBar";
@@ -31,11 +32,7 @@ function PrimaryActions({ media, posterPath, episode }: PrimaryActionsProps) {
       />
     );
   const [copied, setCopied] = useState(false);
-  const trailers = videos.filter(
-    (video) =>
-      video.site === "YouTube" && video.type === "Trailer" && video.key,
-  );
-  const trailer = trailers.find((video) => video.official) ?? trailers[0];
+  const trailer = getTrailer(videos);
 
   async function shareLink() {
     try {

@@ -1,33 +1,39 @@
-import { useState } from "react";
-import clsx from "clsx";
+import type { MovieSummary } from "../../types/movies";
+
+interface HeroBackgroundProps {
+  movies: MovieSummary[];
+  current: number;
+  paused: boolean;
+  onNext: () => void;
+}
 
 export function HeroBackground({
-  backdropPath,
-}: {
-  backdropPath: string | undefined;
-}) {
-  const [isLoaded, setIsLoaded] = useState(false);
-
+  movies,
+  current,
+  paused,
+  onNext,
+}: HeroBackgroundProps) {
   return (
-    backdropPath && (
-      <>
-        <img
-          onLoad={() => setIsLoaded(true)}
-          src={`https://image.tmdb.org/t/p/original${backdropPath}`}
-          alt=""
-          className={clsx(
-            "absolute top-0 right-0 -z-20 w-4/5 -translate-y-1/10 transition-opacity duration-2000 select-none",
-            isLoaded ? "opacity-100" : "opacity-0",
+    <div className="absolute inset-0 -z-10" aria-hidden="true">
+      {movies.map((movie, index) => (
+        <div
+          key={movie.id}
+          className="hero-slide absolute inset-0"
+          data-active={index === current}
+          style={{ animationPlayState: paused ? "paused" : "running" }}
+          onAnimationEnd={index === current ? onNext : undefined}
+        >
+          {(movie.backdrop_path || movie.poster_path) && (
+            <img
+              className="size-full object-cover object-[50%_33%]"
+              fetchPriority={index === 0 ? "high" : "low"}
+              src={`https://image.tmdb.org/t/p/w1280${movie.backdrop_path || movie.poster_path}`}
+              alt=""
+            />
           )}
-        />
-
-        <div className="from-background absolute top-0 left-0 -z-10 h-dvh w-full bg-linear-to-t from-35% to-transparent to-70%"></div>
-        <div className="from-background absolute top-0 left-0 -z-10 h-dvh w-full bg-linear-30 from-35% to-transparent to-50%"></div>
-        <div className="from-background absolute top-0 left-0 -z-10 h-dvh w-full bg-linear-60 from-25% to-transparent to-50%"></div>
-        <div className="from-background absolute top-0 left-0 -z-10 h-dvh w-full bg-linear-90 from-22% to-transparent to-40%"></div>
-        <div className="from-background absolute top-0 left-0 -z-10 h-dvh w-full bg-linear-110 from-20% to-transparent to-40%"></div>
-        <div className="from-background absolute top-0 left-0 -z-10 h-dvh w-full bg-linear-170 from-10% to-transparent to-25%"></div>
-      </>
-    )
+        </div>
+      ))}
+      <div className="hero-shade absolute inset-0" />
+    </div>
   );
 }

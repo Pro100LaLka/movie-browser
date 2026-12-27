@@ -1,147 +1,119 @@
 import { useQuery } from "@tanstack/react-query";
-import { HeroBackground } from "../components/DiscoverPage/HeroBackground";
+import * as discover from "../api/discover";
 import HeroMovie from "../components/DiscoverPage/HeroMovie";
-import {
-  DEFAULT_MEDIA_FILTERS,
-  UNSELECTED_GENRE,
-  DEFAULT_MEDIA_SORT_OPTION,
-  isMediaSort,
-  type MediaSort,
-} from "../constants/media";
-import SortDropdown from "../components/BrowsePage/SortDropdown";
-import { GenreList } from "../components/BrowsePage/GenreList";
-import MediaList from "../components/Shared/MediaList";
-import MediaListSkeleton from "../components/Shared/MediaListSkeleton";
-import type { Genre } from "../types/media";
-import SelectedGenre from "../components/BrowsePage/SelectedGenre";
-import LoadMore from "../components/Shared/LoadMore";
-import useMovieDetailsQuery from "../hooks/useMovieDetailsQuery";
-import { useSearchParams } from "react-router";
-import useMediaQuery from "../hooks/useMediaQuery";
-import { fetchMediaGenres } from "../api/media";
-
-const heroMovieNumber = 0;
+import DiscoverRow from "../components/DiscoverPage/DiscoverRow";
+import "../components/DiscoverPage/discover.css";
 
 function DiscoverPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  const sortParam = searchParams.get("sort");
-  const sorting: MediaSort = isMediaSort(sortParam)
-    ? sortParam
-    : DEFAULT_MEDIA_SORT_OPTION;
-
-  function changeSorting(sorting: MediaSort) {
-    setSearchParams((prev) => {
-      if (sorting === DEFAULT_MEDIA_SORT_OPTION) {
-        prev.delete("sort");
-      } else {
-        prev.set("sort", sorting);
-      }
-      return prev;
-    });
-  }
-
-  const genresQuery = useQuery({
-    queryKey: ["genres", "movie"],
-    queryFn: () => fetchMediaGenres("movie"),
-    staleTime: 1000 * 60 * 60 * 24 * 7,
-    gcTime: 1000 * 60 * 60 * 24 * 7,
+  const now = new Date();
+  const today = now.toLocaleDateString("sv-SE");
+  const year = now.getMonth() < 2 ? now.getFullYear() - 1 : now.getFullYear();
+  const region = "Based on US theatrical release dates";
+  const movies = useQuery({
+    queryKey: ["discover", "movies", today],
+    queryFn: discover.fetchTrendingMovies,
+    staleTime: 60 * 60 * 1000,
+    networkMode: "always",
   });
 
-  const genreParam = searchParams.get("genre");
-  const genreId =
-    genreParam !== null && Number.isInteger(Number(genreParam))
-      ? Number(genreParam)
-      : null;
-
-  const waitingForGenres = genreId !== null && genresQuery.isPending;
-  const selectedGenre =
-    genreId === null
-      ? UNSELECTED_GENRE
-      : (genresQuery.data?.genres.find((genre) => genre.id === genreId) ??
-        UNSELECTED_GENRE);
-
-  function changeGenre(genre: Genre) {
-    setSearchParams((prev) => {
-      if (genre.id === 0) {
-        prev.delete("genre");
-      } else {
-        prev.set("genre", String(genre.id));
-      }
-      return prev;
-    });
-  }
-
-  const moviesQuery = useMediaQuery(
-    "movie",
-    selectedGenre.id,
-    sorting,
-    DEFAULT_MEDIA_FILTERS,
-    !waitingForGenres,
-  );
-
-  const movies = moviesQuery.data?.pages.flatMap((page) => page.results);
-  const hero = movies?.[heroMovieNumber];
-  const heroMovieSum = hero && "title" in hero ? hero : undefined;
-
-  const heroMovieQuery = useMovieDetailsQuery(heroMovieSum?.id);
-  const heroMovieDet = heroMovieQuery.data;
-
   return (
-    <>
-      <h1 className="sr-only">Discover movies</h1>
-      <HeroBackground
-        key={heroMovieSum?.backdrop_path}
-        backdropPath={heroMovieSum?.backdrop_path}
-      />
-      <div className="flex min-h-100 max-w-full flex-col items-start justify-center">
-        <HeroMovie
-          heroMovieSum={heroMovieSum}
-          heroMovieDet={heroMovieDet}
-          error={moviesQuery.error}
-          isPending={moviesQuery.isPending}
+    <div className="text-foreground pb-20">
+      {movies.isPending && (
+        <div className="discover-hero skeleton -mx-15 -mt-25" />
+      )}
+      {!!movies.data?.length && <HeroMovie movies={movies.data} />}
+      <div className="grid gap-14">
+        <DiscoverRow
+          id="movies"
+          today={today}
+          title="Top 10 Movies This Week"
+          hint="Trending worldwide"
+          layout="ranked"
+          load={discover.fetchTrendingMovies}
+        />
+        <DiscoverRow
+          id="shows"
+          today={today}
+          title="Top 10 TV Shows This Week"
+          hint="Trending worldwide"
+          layout="ranked"
+          load={discover.fetchTrendingShows}
+        />
+        <DiscoverRow
+          id="votes"
+          today={today}
+          title="Most Voted of All Time"
+          hint="Movies & TV shows"
+          caption="votes"
+          load={discover.fetchMostVoted}
+        />
+        <DiscoverRow
+          id="people"
+          today={today}
+          title="Popular People"
+          hint="Popular on TMDB"
+          layout="people"
+          load={discover.fetchPopularPeople}
+        />
+        <DiscoverRow
+          id="theaters"
+          today={today}
+          title="Now in Theaters"
+          hint="Recent releases"
+          tooltip={region}
+          layout="landscape"
+          load={() => discover.fetchInTheaters(today)}
+        />
+        <DiscoverRow
+          id="air"
+          today={today}
+          title="New Episodes This Week"
+          hint="Next 7 days"
+          layout="landscape"
+          load={() => discover.fetchAiringShows(today)}
+        />
+        <DiscoverRow
+          id="soon"
+          today={today}
+          title="Coming Soon"
+          hint="Next 90 days"
+          tooltip={region}
+          caption="release"
+          load={() => discover.fetchComingSoon(today)}
+        />
+        <DiscoverRow
+          id="rated"
+          today={today}
+          title="Highest Rated"
+          hint="5,000+ movie votes · 2,000+ TV votes"
+          load={discover.fetchHighestRated}
+        />
+        <DiscoverRow
+          id="world"
+          today={today}
+          title="International Hits"
+          hint="Non-English originals"
+          layout="landscape"
+          load={discover.fetchInternationalHits}
+        />
+        <DiscoverRow
+          id="year"
+          today={today}
+          title={`Biggest Hits of ${year}`}
+          hint="Most voted movies & TV premieres"
+          layout="landscape"
+          caption="votes"
+          load={() => discover.fetchBiggestHits(year, today)}
+        />
+        <DiscoverRow
+          id="gems"
+          today={today}
+          title="Hidden Gems"
+          hint="Highly rated · Fewer votes"
+          load={() => discover.fetchHiddenGems(year)}
         />
       </div>
-      <div className="flex justify-between">
-        <h2 className="text-foreground text-4xl font-medium">
-          {sorting === "popular" && "Popular movies"}
-          {sorting === "newest first" && "Newest movies"}
-          {sorting === "oldest first" && "Oldest movies"}
-          {sorting === "most voted" && "Movies everyone knows"}
-          {sorting === "highest rated" && "The highest-rated picks"}
-        </h2>
-        <div className="flex items-center gap-2">
-          <label htmlFor="sorting" className="text-muted">
-            Sort by
-          </label>
-          <SortDropdown sorting={sorting} onSortingChange={changeSorting} />
-        </div>
-      </div>
-      <div className="mt-4 flex min-h-14 items-center pb-2">
-        <GenreList
-          genres={genresQuery.data?.genres}
-          isPending={genresQuery.isPending}
-          error={genresQuery.error}
-          selectedGenre={selectedGenre}
-          onGenreChange={changeGenre}
-        />
-      </div>
-      <SelectedGenre
-        selectedGenre={selectedGenre}
-        onGenreChange={changeGenre}
-      />
-      <div className="mt-3">
-        {moviesQuery.isPending && <MediaListSkeleton />}
-        <MediaList mediaList={movies} />
-      </div>
-      <div className="flex h-30 items-center justify-center">
-        <LoadMore
-          hasNextPage={moviesQuery.hasNextPage}
-          isFetchingNextPage={moviesQuery.isFetchingNextPage}
-          fetchNextPage={moviesQuery.fetchNextPage}
-        />
-      </div>
-    </>
+    </div>
   );
 }
 

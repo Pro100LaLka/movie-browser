@@ -1,0 +1,125 @@
+.discover-hero {
+  min-height: clamp(515px, 44vw, 720px);
+}
+
+.discover-hero h1,
+.discover-rank {
+  font-family: Impact, "Arial Narrow", "Barlow Condensed", sans-serif;
+}
+
+.hero-shade {
+  background:
+    linear-gradient(90deg, #101114fa 0%, #101114ab 33%, transparent 80%),
+    linear-gradient(0deg, #101114 2px, transparent 34%, #0001 74%, #0a0a0bc9);
+}
+
+.hero-slide {
+  opacity: 0;
+  transform: scale(1.075);
+  transition: opacity 620ms ease-in-out;
+}
+
+.hero-slide[data-active="true"] {
+  opacity: 1;
+  animation: hero-zoom 6s linear forwards;
+}
+
+.discover-hero:has(.hero-content:hover, .hero-controls:hover, :focus-visible)
+  .hero-slide {
+  animation-play-state: paused !important;
+}
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.075);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide {
+    transition: none;
+    transform: none;
+  }
+  .hero-slide[data-active="true"] {
+    animation-name: hero-still;
+  }
+}
+
+@keyframes hero-still {
+  from,
+  to {
+    transform: none;
+  }
+}
+
+.discover-row {
+  --count: 6;
+  grid-auto-columns: calc((100% + 24px) / var(--count) - 24px);
+}
+
+.discover-row[data-layout="ranked"] {
+  --count: 5;
+}
+.discover-row[data-layout="landscape"] {
+  --count: 4;
+}
+.discover-row[data-layout="people"] {
+  --count: 7;
+}
+
+.discover-rank {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  left: 0;
+  bottom: 56px;
+  color: #101114;
+  font-size: clamp(94px, 10.5vw, 220px);
+  line-height: 1;
+  -webkit-text-stroke: 2px #c5c6cf;
+  text-shadow: 2px 3px 8px #0009;
+}
+
+.discover-rank:has(+ a:hover) {
+  -webkit-text-stroke-color: var(--color-primary);
+}
+
+@media (width < 1150px) {
+  .discover-row {
+    --count: 4;
+  }
+  .discover-row[data-layout="ranked"] {
+    --count: 4;
+  }
+  .discover-row[data-layout="landscape"] {
+    --count: 3;
+  }
+  .discover-row[data-layout="people"] {
+    --count: 5;
+  }
+}
+
+@media (width < 800px) {
+  .discover-row,
+  .discover-row[data-layout="ranked"],
+  .discover-row[data-layout="people"] {
+    --count: 3;
+  }
+  .discover-row[data-layout="landscape"] {
+    --count: 2;
+  }
+}
+
+@media (width < 600px) {
+  .discover-row,
+  .discover-row[data-layout="ranked"],
+  .discover-row[data-layout="people"] {
+    --count: 2;
+  }
+  .discover-row[data-layout="landscape"] {
+    --count: 1;
+  }
+}
