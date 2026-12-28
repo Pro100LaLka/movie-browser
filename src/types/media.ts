@@ -51,9 +51,14 @@ export interface GenreResponse {
 // -------------------- Collections --------------------
 export interface Collection {
   id: number;
-  name: string;
-  backdrop_path: string;
-  poster_path: string;
+  name: string | null;
+  backdrop_path: string | null;
+  poster_path: string | null;
+}
+
+export interface CollectionDetails extends Collection {
+  overview: string;
+  parts: MovieSummary[];
 }
 
 // -------------------- People --------------------

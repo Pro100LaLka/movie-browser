@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import type { Collection } from "../../../types/media";
 import ArrowIcon from "../../Icons/ArrowIcon";
 
@@ -10,38 +11,42 @@ function CollectionCard({ collection }: CollectionCardProps) {
   const { t } = useTranslation();
 
   return (
-    <div className="bg-surface border-border relative overflow-hidden rounded-xl border">
-      <img
-        className="absolute top-1/2 right-0 w-2/3 -translate-y-1/2 select-none"
-        src={`https://image.tmdb.org/t/p/w780${collection.backdrop_path}`}
-        alt=""
-      />
-      <div className="from-surface absolute h-full w-full bg-linear-to-r from-35% to-transparent to-100%"></div>
-      <div className="from-surface to-surface/60 absolute h-full w-full bg-linear-to-r from-35% to-50%"></div>
-
-      <div className="relative z-1 flex items-center gap-6 px-6 py-4">
-        <div className="border-border aspect-2/3 w-18 overflow-hidden rounded-md border">
+    <Link
+      to={`/collections/${collection.id}`}
+      className="group bg-surface border-border hover:border-primary focus-visible:outline-primary relative block overflow-hidden rounded-xl border outline-offset-4 transition-colors"
+    >
+      {collection.backdrop_path && (
+        <>
           <img
+            className="absolute inset-y-0 right-0 h-full w-2/3 object-cover select-none"
+            src={`https://image.tmdb.org/t/p/w780${collection.backdrop_path}`}
+            alt=""
+          />
+          <div className="from-surface via-surface/85 to-surface/50 absolute inset-0 bg-linear-to-r from-35%"></div>
+        </>
+      )}
+      <div className="relative flex flex-wrap items-center gap-4 p-4 sm:flex-nowrap sm:gap-6 sm:px-6">
+        {collection.poster_path && (
+          <img
+            className="border-border aspect-2/3 w-14 shrink-0 rounded-md border object-cover sm:w-18"
             src={`https://image.tmdb.org/t/p/w185${collection.poster_path}`}
             alt=""
           />
-        </div>
-        <div>
+        )}
+        <div className="min-w-0 flex-1">
           <h2 className="text-muted text-sm tracking-wider uppercase">
             {t("collection")}
           </h2>
-          <p className="text-foreground mt-1 text-2xl font-semibold">
-            {collection.name}
+          <p className="text-foreground mt-1 text-lg font-semibold wrap-anywhere sm:text-2xl">
+            {collection.name?.trim() || t("movieCollection")}
           </p>
         </div>
-        <div className="ml-auto">
-          <button className="text-foreground border-border-hover bg-surface/70 hover:bg-surface-hover/70 hover:border-border-active active:bg-surface-active/70 flex items-center gap-2 rounded-lg border-2 px-4 py-2 font-medium">
-            {t("viewCollection")}
-            <ArrowIcon direction="right" />
-          </button>
-        </div>
+        <span className="text-foreground border-border-hover bg-surface/70 group-hover:bg-surface-hover/70 group-hover:text-primary flex w-full items-center justify-center gap-2 rounded-lg border-2 px-4 py-2 font-medium transition-colors sm:w-auto">
+          {t("viewCollection")}
+          <ArrowIcon direction="right" />
+        </span>
       </div>
-    </div>
+    </Link>
   );
 }
 

@@ -4,6 +4,7 @@ import clsx from "clsx";
 import type { MediaSummary } from "../../types/media";
 import { formatDate, formatRating } from "../../utils/format";
 import MovieIcon from "../Icons/MovieIcon";
+import FilmReelIcon from "../Icons/FilmReelIcon";
 import StarIcon from "../Icons/StarIcon";
 import TvIcon from "../Icons/TvIcon";
 
@@ -18,7 +19,7 @@ function MediaCard({ media, landscape, caption }: MediaCardProps) {
 
   const isMovie = "title" in media;
 
-  const title = isMovie ? media.title : media.name;
+  const title = (isMovie ? media.title : media.name) || t("untitled");
   const date = isMovie ? media.release_date : media.first_air_date;
   const image =
     landscape && media.backdrop_path ? media.backdrop_path : media.poster_path;
@@ -49,7 +50,7 @@ function MediaCard({ media, landscape, caption }: MediaCardProps) {
             alt=""
           />
         )}
-        {image && (
+        {image ? (
           <img
             loading="lazy"
             className={clsx(
@@ -61,6 +62,10 @@ function MediaCard({ media, landscape, caption }: MediaCardProps) {
             src={`https://image.tmdb.org/t/p/${landscape && media.backdrop_path ? "w780" : "w300"}${image}`}
             alt=""
           />
+        ) : (
+          <div className="text-muted grid size-full place-items-center text-6xl">
+            <FilmReelIcon />
+          </div>
         )}
         {caption !== "release" && (
           <div className="bg-background/90 absolute top-2.5 right-2.5 flex items-center gap-1 rounded-md px-2 py-1 text-[13px] font-semibold text-white shadow-sm backdrop-blur-sm">

@@ -63,23 +63,25 @@ function MovieDetails({ id }: { id: number }) {
 
   return (
     <>
-      <DetailsBackground
-        backdropPath={movieDetails.backdrop_path}
-        key={movieDetails.backdrop_path}
-      />
+      {movieDetails.backdrop_path && (
+        <DetailsBackground
+          backdropPath={movieDetails.backdrop_path}
+          key={movieDetails.backdrop_path}
+        />
+      )}
       <div className="mt-5">
         <Breadcrumbs mediaType="movie" title={movieDetails.title} />
       </div>
 
-      <div className="mx-auto mt-10 grid max-w-7xl grid-cols-[350px_1fr] gap-x-15">
-        <div className="col-span-1 col-start-1 flex flex-col gap-5">
+      <div className="mx-auto mt-10 grid max-w-7xl grid-cols-1 gap-x-10 md:grid-cols-[30%_minmax(0,1fr)] xl:grid-cols-[350px_minmax(0,1fr)] xl:gap-x-15">
+        <div className="flex flex-col gap-5 max-md:mx-auto max-md:mb-6 max-md:w-full max-md:max-w-80">
           <Poster {...poster} title={movieDetails.title} />
           <RatingCard
             voteAverage={movieDetails.vote_average}
             voteCount={movieDetails.vote_count}
           />
         </div>
-        <div className="col-span-1 col-start-2">
+        <div className="min-w-0">
           <MovieHeading movieDetails={movieDetails} />
           <div className="mt-6">
             <PrimaryActions media={movieDetails} posterPath={poster.path} />
@@ -89,18 +91,20 @@ function MovieDetails({ id }: { id: number }) {
           </div>
         </div>
 
-        {collection && (
-          <div className="col-span-2 col-start-1 mt-10">
-            <CollectionCard collection={collection} />
-          </div>
-        )}
+        {collection &&
+          Number.isSafeInteger(collection.id) &&
+          collection.id > 0 && (
+            <div className="col-span-full mt-10 max-sm:-mx-10">
+              <CollectionCard collection={collection} />
+            </div>
+          )}
         {(creditsQuery.isPending || cast.length > 0) && (
-          <div className="col-span-2 col-start-1 mt-20">
+          <div className="col-span-full mt-20">
             <CastList cast={cast} isPending={creditsQuery.isPending} />
           </div>
         )}
         {(similarQuery.isPending || similar.length > 0) && (
-          <div className="col-span-2 col-start-1 mt-20">
+          <div className="col-span-full mt-20">
             <SimilarList
               mediaList={similar}
               isPending={similarQuery.isPending}

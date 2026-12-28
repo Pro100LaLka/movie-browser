@@ -9,11 +9,11 @@ import type {
 } from "./media";
 
 interface MovieBase {
-  backdrop_path: string;
+  backdrop_path: string | null;
   id: number;
   title: string;
   overview: string;
-  poster_path: string;
+  poster_path: string | null;
   release_date: string;
   vote_average: number;
   vote_count: number;
@@ -45,7 +45,7 @@ export interface MovieDetails extends MovieBase {
   revenue: number;
   status: string;
   production_companies: Array<{ name: string }>;
-  belongs_to_collection: Collection;
+  belongs_to_collection: Collection | null;
 }
 
 export type MovieFilters = MediaFilters;
