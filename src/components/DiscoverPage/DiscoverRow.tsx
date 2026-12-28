@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
@@ -15,7 +16,7 @@ interface DiscoverRowProps {
   tooltip?: string;
   layout?: "ranked" | "portrait" | "landscape" | "people";
   caption?: "votes" | "release";
-  load: () => Promise<DiscoverItem[]>;
+  load: (language: string) => Promise<DiscoverItem[]>;
 }
 
 function DiscoverRow({
@@ -28,13 +29,16 @@ function DiscoverRow({
   caption,
   load,
 }: DiscoverRowProps) {
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
+
   const rail = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(layout === "ranked");
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(true);
   const { data, isLoadingError, isPending, refetch } = useQuery({
-    queryKey: ["discover", id, today],
-    queryFn: load,
+    queryKey: ["discover", id, today, language],
+    queryFn: () => load(language),
     enabled,
     networkMode: "always",
     staleTime: 60 * 60 * 1000,
@@ -88,14 +92,14 @@ function DiscoverRow({
         {!!data?.length && (
           <div className="bg-surface *:enabled:hover:bg-primary *:enabled:hover:text-on-primary flex shrink-0 divide-x divide-white/10 overflow-hidden rounded-xl border border-white/10 *:grid *:h-9 *:w-12 *:cursor-pointer *:place-items-center *:-outline-offset-2 *:disabled:cursor-default *:disabled:opacity-30">
             <button
-              aria-label={"Scroll left in " + title}
+              aria-label={t("scrollLeft", { title })}
               disabled={atStart}
               onClick={() => scroll(-1)}
             >
               <ArrowIcon direction="left" />
             </button>
             <button
-              aria-label={"Scroll right in " + title}
+              aria-label={t("scrollRight", { title })}
               disabled={atEnd}
               onClick={() => scroll(1)}
             >
@@ -175,12 +179,12 @@ function DiscoverRow({
       </div>
       {!isPending && !data?.length && (
         <div className="text-muted bg-surface flex items-center justify-center gap-4 rounded-lg py-10">
-          {isLoadingError ? "Couldn't load this row." : "Nothing to show yet."}
+          {isLoadingError ? t("rowError") : t("rowEmpty")}
           <button
             onClick={() => refetch()}
             className="text-primary hover:text-primary-hover cursor-pointer"
           >
-            Try again
+            {t("retry")}
           </button>
         </div>
       )}

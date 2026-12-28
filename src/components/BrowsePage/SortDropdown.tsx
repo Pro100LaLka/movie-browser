@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { MEDIA_SORT_OPTIONS, type MediaSort } from "../../constants/media";
 import ArrowIcon from "../Icons/ArrowIcon";
@@ -10,6 +11,8 @@ interface SortDropdownProps {
 }
 
 function SortDropdown({ sorting, onSortingChange }: SortDropdownProps) {
+  const { t } = useTranslation();
+
   const [isOpen, setIsOpen] = useState(false);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -45,19 +48,19 @@ function SortDropdown({ sorting, onSortingChange }: SortDropdownProps) {
       <button
         id="sorting"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="text-foreground border-muted bg-surface/80 focus:border-primary focus:ring-primary hover:bg-surface-hover/60 flex w-40 cursor-pointer items-center justify-between rounded-lg border px-4 py-1.5 text-start capitalize focus:ring-2 focus-visible:outline-none"
+        className="text-foreground border-muted bg-surface/80 focus:border-primary focus:ring-primary hover:bg-surface-hover/60 flex w-52 cursor-pointer items-center justify-between rounded-lg border px-4 py-1.5 text-start focus:ring-2 focus-visible:outline-none"
       >
-        {sorting}
+        {t("sort." + sorting)}
         {isOpen ? <ArrowIcon direction="down" /> : <ArrowIcon direction="up" />}
       </button>
       {isOpen && (
-        <ul className="bg-surface border-border absolute z-10 mt-0.5 flex w-50 flex-col rounded-lg border-2">
+        <ul className="bg-surface border-border absolute z-10 mt-0.5 flex w-56 flex-col rounded-lg border-2">
           {MEDIA_SORT_OPTIONS.map((sortOption) => (
             <li key={sortOption}>
               <button
                 onClick={() => handleOptionClick(sortOption)}
                 className={clsx(
-                  "text-foreground focus-visible:outline-primary flex w-full items-center gap-2 rounded-md px-3 py-2 text-start capitalize focus-visible:outline-2",
+                  "text-foreground focus-visible:outline-primary flex w-full items-center gap-2 rounded-md px-3 py-2 text-start focus-visible:outline-2",
                   sorting === sortOption ||
                     "hover:bg-surface-hover active:bg-surface-active cursor-pointer",
                   sorting === sortOption && "text-primary",
@@ -66,7 +69,7 @@ function SortDropdown({ sorting, onSortingChange }: SortDropdownProps) {
                 <span className="w-6">
                   {sorting === sortOption && <CheckIcon />}
                 </span>
-                {sortOption}
+                {t("sort." + sortOption)}
               </button>
             </li>
           ))}

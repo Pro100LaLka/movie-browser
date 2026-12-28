@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { selectSearchResults } from "../utils/select";
 import type { SearchType } from "../types/media";
@@ -5,10 +6,13 @@ import { fetchSearchResults } from "../api/search";
 import { TMDB_MAX_PAGE } from "../constants/media";
 
 function useSearchQuery(query: string, type: SearchType, enabled = true) {
+  const { i18n } = useTranslation();
+  const language = i18n.language;
+
   return useInfiniteQuery({
-    queryKey: ["search", query, type],
+    queryKey: ["search", query, type, language],
     queryFn: ({ signal, pageParam }) =>
-      fetchSearchResults(query, type, pageParam, signal),
+      fetchSearchResults(language, query, type, pageParam, signal),
     enabled: enabled && !!query,
     initialPageParam: 1,
     getNextPageParam: (lastPage) => {

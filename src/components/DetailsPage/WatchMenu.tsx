@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import type { MediaType } from "../../types/media";
@@ -25,6 +26,8 @@ function WatchMenu({
   server,
   onSelect,
 }: WatchMenuProps) {
+  const { t } = useTranslation();
+
   const [isOpen, setIsOpen] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -58,7 +61,7 @@ function WatchMenu({
     return (
       <button
         key={number}
-        aria-label={`Server ${number}`}
+        aria-label={t("server") + " " + number}
         aria-pressed={selected}
         onClick={() => selectServer(number)}
         className={clsx(
@@ -70,10 +73,10 @@ function WatchMenu({
           compact && !selected && "bg-surface",
         )}
       >
-        {compact ? number : `Server ${number}`}
+        {compact ? number : t("server") + " " + number}
         {number === 1 && (
           <span className="text-muted rounded bg-white/5 px-1.5 py-0.5 text-xs">
-            Default
+            {t("default")}
           </span>
         )}
         {selected && !compact && (
@@ -113,14 +116,14 @@ function WatchMenu({
           }}
           className="bg-primary hover:bg-primary-hover active:bg-primary-active outline-primary flex h-full cursor-pointer items-center gap-1 rounded-r-lg border-l border-black/25 px-3 text-sm font-semibold outline-offset-3 focus-visible:outline-2"
         >
-          Server {server}
+          {t("server")} {server}
           <ArrowIcon direction={isOpen ? "up" : "down"} />
         </button>
         {isOpen && (
           <div className="bg-surface-elevated text-foreground border-border absolute top-full left-0 z-30 mt-2 w-72 rounded-xl border p-2 shadow-xl shadow-black/40 group-[.watch-bar]:right-0 group-[.watch-bar]:left-auto">
             <div className="flex items-center justify-between px-2 pt-1 pb-3">
-              <span className="text-sm font-semibold">Choose a server</span>
-              <span className="text-muted text-xs">Opens a new tab ↗</span>
+              <span className="text-sm font-semibold">{t("chooseServer")}</span>
+              <span className="text-muted text-xs">{t("newTab")}</span>
             </div>
             {servers.map(serverButton)}
             <button
@@ -128,7 +131,7 @@ function WatchMenu({
               onClick={() => setShowMore(!showMore)}
               className="border-border text-muted hover:text-foreground outline-primary mt-1 flex h-10 w-full cursor-pointer items-center justify-center border-t text-sm focus-visible:outline-2"
             >
-              {showMore ? "Fewer servers −" : "More servers +5"}
+              {showMore ? t("fewer") : t("moreServers")}
             </button>
             {showMore && (
               <div className="mt-1 grid grid-cols-5 gap-1.5">

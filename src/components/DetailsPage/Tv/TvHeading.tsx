@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { TvDetails } from "../../../types/tv";
 import AgeRating from "../AgeRating";
 import OriginalTitle from "../OriginalTitle";
@@ -7,12 +8,14 @@ interface TvHeadingProps {
 }
 
 function TvHeading({ show }: TvHeadingProps) {
+  const { t } = useTranslation();
+
   const ageRating = show.content_ratings?.results.find(
     (country) => country.iso_3166_1 === "DE",
   )?.rating;
   const firstYear = show.first_air_date?.slice(0, 4);
   const lastYear = show.in_production
-    ? "Present"
+    ? t("present")
     : show.last_air_date?.slice(0, 4);
 
   return (

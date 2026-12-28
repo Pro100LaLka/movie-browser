@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import type { PersonDetails } from "../../types/person";
 import { formatDate, formatProfession } from "../../utils/format";
@@ -6,6 +7,8 @@ import ImdbLogo from "../Icons/ImdbLogo";
 import RedirectIcon from "../Icons/RedirectIcon";
 
 function PersonHeading({ person }: { person: PersonDetails }) {
+  const { t } = useTranslation();
+
   const [expanded, setExpanded] = useState(false);
   const biography = person.biography.trim();
   const shorten = biography.length > 360;
@@ -40,7 +43,7 @@ function PersonHeading({ person }: { person: PersonDetails }) {
                 aria-expanded={expanded}
                 onClick={() => setExpanded(!expanded)}
               >
-                {expanded ? "Show less" : "Read more"}
+                {expanded ? t("less") : t("readMore")}
               </button>
             )}
           </p>
@@ -48,27 +51,27 @@ function PersonHeading({ person }: { person: PersonDetails }) {
         <div className="mt-6 flex flex-wrap items-center gap-6 lg:gap-10">
           {person.birthday && (
             <div>
-              <p className="text-muted mb-1 text-sm">Born</p>
+              <p className="text-muted mb-1 text-sm">{t("born")}</p>
               {formatDate(person.birthday)}
             </div>
           )}
           {person.deathday && (
             <div>
-              <p className="text-muted mb-1 text-sm">Died</p>
+              <p className="text-muted mb-1 text-sm">{t("died")}</p>
               {formatDate(person.deathday)}
             </div>
           )}
           {person.place_of_birth && (
             <div>
-              <p className="text-muted mb-1 text-sm">Birthplace</p>
+              <p className="text-muted mb-1 text-sm">{t("birthplace")}</p>
               {person.place_of_birth}
             </div>
           )}
           {person.imdb_id && (
             <a
               href={`https://www.imdb.com/name/${person.imdb_id}/`}
-              aria-label="View on IMDb"
-              title="View on IMDb"
+              aria-label={t("imdb")}
+              title={t("imdb")}
               target="_blank"
               rel="noopener noreferrer"
               className="text-foreground hover:bg-surface border-border hover:border-border-hover active:bg-surface-hover active:border-border-active outline-primary flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-5 py-2.5 outline-offset-3 focus-visible:outline-2"

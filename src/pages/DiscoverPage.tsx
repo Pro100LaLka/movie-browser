@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import * as discover from "../api/discover";
 import HeroMovie from "../components/DiscoverPage/HeroMovie";
@@ -5,13 +6,16 @@ import DiscoverRow from "../components/DiscoverPage/DiscoverRow";
 import "../components/DiscoverPage/discover.css";
 
 function DiscoverPage() {
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
+
   const now = new Date();
   const today = now.toLocaleDateString("sv-SE");
   const year = now.getMonth() < 2 ? now.getFullYear() - 1 : now.getFullYear();
-  const region = "Based on US theatrical release dates";
+  const region = t("theaterRegion");
   const movies = useQuery({
-    queryKey: ["discover", "movies", today],
-    queryFn: discover.fetchTrendingMovies,
+    queryKey: ["discover", "movies", today, language],
+    queryFn: () => discover.fetchTrendingMovies(language),
     staleTime: 60 * 60 * 1000,
     networkMode: "always",
   });
@@ -26,91 +30,91 @@ function DiscoverPage() {
         <DiscoverRow
           id="movies"
           today={today}
-          title="Top 10 Movies This Week"
-          hint="Trending worldwide"
+          title={t("topMovies")}
+          hint={t("worldwide")}
           layout="ranked"
           load={discover.fetchTrendingMovies}
         />
         <DiscoverRow
           id="shows"
           today={today}
-          title="Top 10 TV Shows This Week"
-          hint="Trending worldwide"
+          title={t("topShows")}
+          hint={t("worldwide")}
           layout="ranked"
           load={discover.fetchTrendingShows}
         />
         <DiscoverRow
           id="votes"
           today={today}
-          title="Most Voted of All Time"
-          hint="Movies & TV shows"
+          title={t("mostVoted")}
+          hint={t("both")}
           caption="votes"
           load={discover.fetchMostVoted}
         />
         <DiscoverRow
           id="people"
           today={today}
-          title="Popular People"
-          hint="Popular on TMDB"
+          title={t("popularPeople")}
+          hint={t("popularTmdb")}
           layout="people"
           load={discover.fetchPopularPeople}
         />
         <DiscoverRow
           id="theaters"
           today={today}
-          title="Now in Theaters"
-          hint="Recent releases"
+          title={t("theaters")}
+          hint={t("recent")}
           tooltip={region}
           layout="landscape"
-          load={() => discover.fetchInTheaters(today)}
+          load={(locale) => discover.fetchInTheaters(locale, today)}
         />
         <DiscoverRow
           id="air"
           today={today}
-          title="New Episodes This Week"
-          hint="Next 7 days"
+          title={t("newEpisodes")}
+          hint={t("week")}
           layout="landscape"
-          load={() => discover.fetchAiringShows(today)}
+          load={(locale) => discover.fetchAiringShows(locale, today)}
         />
         <DiscoverRow
           id="soon"
           today={today}
-          title="Coming Soon"
-          hint="Next 90 days"
+          title={t("soon")}
+          hint={t("quarter")}
           tooltip={region}
           caption="release"
-          load={() => discover.fetchComingSoon(today)}
+          load={(locale) => discover.fetchComingSoon(locale, today)}
         />
         <DiscoverRow
           id="rated"
           today={today}
-          title="Highest Rated"
-          hint="5,000+ movie votes · 2,000+ TV votes"
+          title={t("highest")}
+          hint={t("threshold")}
           load={discover.fetchHighestRated}
         />
         <DiscoverRow
           id="world"
           today={today}
-          title="International Hits"
-          hint="Non-English originals"
+          title={t("international")}
+          hint={t("nonEnglish")}
           layout="landscape"
           load={discover.fetchInternationalHits}
         />
         <DiscoverRow
           id="year"
           today={today}
-          title={`Biggest Hits of ${year}`}
-          hint="Most voted movies & TV premieres"
+          title={t("hits", { year })}
+          hint={t("yearHint")}
           layout="landscape"
           caption="votes"
-          load={() => discover.fetchBiggestHits(year, today)}
+          load={(locale) => discover.fetchBiggestHits(locale, year, today)}
         />
         <DiscoverRow
           id="gems"
           today={today}
-          title="Hidden Gems"
-          hint="Highly rated · Fewer votes"
-          load={() => discover.fetchHiddenGems(year)}
+          title={t("gems")}
+          hint={t("gemsHint")}
+          load={(locale) => discover.fetchHiddenGems(locale, year)}
         />
       </div>
     </div>

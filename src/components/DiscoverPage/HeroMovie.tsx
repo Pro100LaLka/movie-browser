@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router";
@@ -12,6 +13,9 @@ import StarIcon from "../Icons/StarIcon";
 import { HeroBackground } from "./HeroBackground";
 
 function HeroMovie({ movies }: { movies: MovieSummary[] }) {
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
+
   const hero = useRef<HTMLElement>(null);
   const visible = useVisible(hero);
   const [index, setIndex] = useState(0);
@@ -31,8 +35,8 @@ function HeroMovie({ movies }: { movies: MovieSummary[] }) {
       for (const movie of movies.slice(0, 5)) {
         if (cancelled) return;
         await client.prefetchQuery({
-          queryKey: ["movie", movie.id],
-          queryFn: () => fetchMovieDetails(movie.id),
+          queryKey: ["movie", movie.id, language],
+          queryFn: () => fetchMovieDetails(language, movie.id),
           staleTime: 60 * 60 * 1000,
         });
       }
@@ -41,14 +45,14 @@ function HeroMovie({ movies }: { movies: MovieSummary[] }) {
     return () => {
       cancelled = true;
     };
-  }, [client, movies]);
+  }, [client, movies, language]);
 
   if (!movie) return null;
   const path = "/movies/" + movie.id;
   return (
     <section
       ref={hero}
-      aria-label="Trending movies"
+      aria-label={t("trendingMovies")}
       className="discover-hero relative isolate -mx-15 -mt-25 flex items-center overflow-hidden px-15 pt-28 pb-[62px]"
     >
       <HeroBackground
@@ -60,7 +64,7 @@ function HeroMovie({ movies }: { movies: MovieSummary[] }) {
       <div className="hero-content max-w-[min(54vw,870px)] max-md:max-w-full">
         <p className="text-primary flex items-center gap-2.5 text-xs font-bold tracking-[0.16em] uppercase">
           <span className="bg-primary h-0.5 w-7" />
-          Trending now
+          {t("trending")}
         </p>
         {details?.tagline?.trim() && (
           <p className="text-muted mt-4 -mb-2 line-clamp-2 text-sm tracking-wider uppercase">
@@ -88,7 +92,7 @@ function HeroMovie({ movies }: { movies: MovieSummary[] }) {
             <StarIcon />
             {movie.vote_average
               ? formatRating(movie.vote_average)
-              : "Not rated"}
+              : t("unrated")}
           </span>
           {movie.release_date && <span>{movie.release_date.slice(0, 4)}</span>}
           {!!details?.genres.length && (
@@ -101,7 +105,7 @@ function HeroMovie({ movies }: { movies: MovieSummary[] }) {
           )}
         </div>
         <p className="mt-4 line-clamp-3 max-w-[510px] leading-[1.58] text-white/85">
-          {movie.overview}
+          {movie.overview || details?.overview}
         </p>
         <div className="mt-6 flex flex-wrap gap-3.5 text-sm font-semibold *:flex *:h-12 *:items-center *:gap-2.5 *:rounded-[9px] *:px-5">
           {trailer && (
@@ -112,7 +116,7 @@ function HeroMovie({ movies }: { movies: MovieSummary[] }) {
               className="bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-active"
             >
               <PlayIcon />
-              Watch trailer
+              {t("trailer")}
             </a>
           )}
           <Link
@@ -137,7 +141,7 @@ function HeroMovie({ movies }: { movies: MovieSummary[] }) {
                 stroke="none"
               />
             </svg>
-            More info
+            {t("info")}
           </Link>
         </div>
       </div>
@@ -156,7 +160,7 @@ function HeroMovie({ movies }: { movies: MovieSummary[] }) {
           ))}
           <button
             className="hover:text-primary grid size-7 cursor-pointer place-items-center"
-            aria-label={paused ? "Resume slideshow" : "Pause slideshow"}
+            aria-label={paused ? t("resume") : t("pause")}
             onClick={() => setPaused(!paused)}
           >
             {paused ? (

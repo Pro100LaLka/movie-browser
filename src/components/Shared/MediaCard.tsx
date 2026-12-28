@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import clsx from "clsx";
 import type { MediaSummary } from "../../types/media";
@@ -13,15 +14,20 @@ interface MediaCardProps {
 }
 
 function MediaCard({ media, landscape, caption }: MediaCardProps) {
+  const { t, i18n } = useTranslation();
+
   const isMovie = "title" in media;
 
   const title = isMovie ? media.title : media.name;
   const date = isMovie ? media.release_date : media.first_air_date;
   const image =
     landscape && media.backdrop_path ? media.backdrop_path : media.poster_path;
-  let subtitle = date ? date.slice(0, 4) : "TBA";
+  let subtitle = date ? date.slice(0, 4) : t("unknownDate");
   if (caption === "votes")
-    subtitle = media.vote_count.toLocaleString("en-US") + " votes";
+    subtitle =
+      media.vote_count.toLocaleString(i18n.language) +
+      " " +
+      t("votes", { count: media.vote_count });
   if (caption === "release") subtitle = formatDate(date);
 
   return (
@@ -59,11 +65,11 @@ function MediaCard({ media, landscape, caption }: MediaCardProps) {
         {caption !== "release" && (
           <div className="bg-background/90 absolute top-2.5 right-2.5 flex items-center gap-1 rounded-md px-2 py-1 text-[13px] font-semibold text-white shadow-sm backdrop-blur-sm">
             {media.vote_average === 0 ? (
-              "Not rated"
+              t("unrated")
             ) : (
               <>
                 <StarIcon />
-                <span className="sr-only">Rating </span>
+                <span className="sr-only">{t("rating")} </span>
                 {formatRating(media.vote_average)}
               </>
             )}
@@ -90,7 +96,7 @@ function MediaCard({ media, landscape, caption }: MediaCardProps) {
           </h3>
           <p className="text-muted flex flex-wrap gap-x-2 text-sm">
             <span className="text-foreground/90">
-              {isMovie ? "Movie" : "TV Show"}
+              {isMovie ? t("movie") : t("show")}
             </span>
             <span>·</span>
             <span>{subtitle}</span>

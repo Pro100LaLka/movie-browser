@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import CheckIcon from "../Icons/CheckIcon";
 import CopyIcon from "../Icons/CopyIcon";
@@ -8,6 +9,8 @@ interface OriginalTitleProps {
 }
 
 function OriginalTitle({ title, original }: OriginalTitleProps) {
+  const { t } = useTranslation();
+
   const [copied, setCopied] = useState(false);
   const name = original?.trim();
   if (!name || name.toLowerCase() === title.trim().toLowerCase()) return null;
@@ -18,13 +21,13 @@ function OriginalTitle({ title, original }: OriginalTitleProps) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      window.prompt("Copy original title", name);
+      window.prompt(t("copyTitle"), name);
     }
   }
 
   return (
     <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <span className="text-muted text-sm">Original title</span>
+      <span className="text-muted text-sm">{t("original")}</span>
       <div className="text-foreground flex min-w-0 items-center gap-1">
         <span dir="auto" className="text-xl wrap-anywhere">
           {name}
@@ -32,8 +35,8 @@ function OriginalTitle({ title, original }: OriginalTitleProps) {
         <button
           type="button"
           onClick={copyTitle}
-          aria-label="Copy original title"
-          title="Copy original title"
+          aria-label={t("copyTitle")}
+          title={t("copyTitle")}
           className="text-muted hover:text-primary focus-visible:outline-primary hover:bg-surface-hover flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md focus-visible:outline-2"
         >
           {copied ? (
@@ -45,7 +48,7 @@ function OriginalTitle({ title, original }: OriginalTitleProps) {
           )}
         </button>
         <span className="sr-only" role="status">
-          {copied && "Original title copied"}
+          {copied && t("copiedTitle")}
         </span>
       </div>
     </div>

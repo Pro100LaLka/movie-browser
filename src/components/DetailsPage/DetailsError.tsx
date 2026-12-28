@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { HttpError } from "../../api/HttpError";
 import NotFoundPage from "../../pages/NotFoundPage";
 import ExclamationIcon from "../Icons/ExclamationIcon";
@@ -10,6 +11,8 @@ interface DetailsErrorProps {
 }
 
 function DetailsError({ error, title, onRetry }: DetailsErrorProps) {
+  const { t } = useTranslation();
+
   if (error instanceof HttpError && error.status === 404)
     return <NotFoundPage />;
 
@@ -17,8 +20,8 @@ function DetailsError({ error, title, onRetry }: DetailsErrorProps) {
     <StatusMessage
       icon={<ExclamationIcon />}
       message={title}
-      recommendation="Check your connection or try again later."
-      buttonMessage="Try again"
+      recommendation={t("laterRetry")}
+      buttonMessage={t("retry")}
       buttonAction={onRetry}
     />
   );

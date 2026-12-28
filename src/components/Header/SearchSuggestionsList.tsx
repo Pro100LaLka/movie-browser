@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import EmptySearchIcon from "../Icons/EmptySearchIcon";
 import ExclamationIcon from "../Icons/ExclamationIcon";
 import LoadingDotsIcon from "../Icons/LoadingDotsIcon";
@@ -24,6 +25,8 @@ function SearchSuggestionsList({
   refetch,
   onSearch,
 }: SearchSuggestionsListProps) {
+  const { t } = useTranslation();
+
   return (
     <ul
       onMouseDown={(e) => e.preventDefault()}
@@ -33,7 +36,7 @@ function SearchSuggestionsList({
         <li className="text-muted flex items-center gap-4 px-7 py-4">
           <LoadingDotsIcon />
           <p>
-            Searching for <span className="text-foreground">"{query}"</span>
+            {t("searching")} <span className="text-foreground">"{query}"</span>
           </p>
         </li>
       )}
@@ -43,14 +46,14 @@ function SearchSuggestionsList({
             <ExclamationIcon />
           </div>
           <p className="text-foreground mt-3 text-lg font-medium">
-            Couldn't load results
+            {t("searchError")}
           </p>
-          <p>Check your connection and try again.</p>
+          <p>{t("connection")}</p>
           <button
             onClick={() => refetch()}
             className="text-foreground border-border hover:bg-surface-hover/50 active:bg-surface-active/70 mt-4 rounded-lg border px-4 py-1.5"
           >
-            Try again
+            {t("retry")}
           </button>
         </li>
       )}
@@ -61,9 +64,10 @@ function SearchSuggestionsList({
               <EmptySearchIcon />
             </div>
             <p className="text-foreground mt-3 text-lg font-medium">
-              No results for "{query}"
+              {t("noQuery")}
+              {query}"
             </p>
-            <p>Check the spelling or try another title or name.</p>
+            <p>{t("spelling")}</p>
           </li>
         ) : (
           <>
@@ -75,7 +79,10 @@ function SearchSuggestionsList({
             <li className="border-border mx-4 mt-2 flex items-center justify-between border-t-2 py-2.5">
               <p className="flex items-center gap-3 text-lg">
                 <SearchIcon />
-                <span className="text-base">See all results for "{query}"</span>
+                <span className="text-base">
+                  {t("allQuery")}
+                  {query}"
+                </span>
               </p>
               <button
                 onClick={onSearch}

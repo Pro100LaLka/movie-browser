@@ -24,7 +24,7 @@ function MovieHeading({ movieDetails }: MovieHeadingProps) {
           {movieDetails.tagline}
         </p>
       )}
-      <h1 className="text-foreground font-barlow mt-2 origin-left text-8xl font-bold tracking-tight text-balance uppercase">
+      <h1 className="text-foreground font-barlow mt-2 origin-left text-6xl font-bold tracking-tight text-balance wrap-anywhere uppercase lg:text-8xl">
         {movieDetails.title}
       </h1>
       <OriginalTitle

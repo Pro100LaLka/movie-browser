@@ -12,13 +12,14 @@ type Person = Omit<SearchPerson, "media_type">;
 export type DiscoverItem = MediaSummary | Person;
 
 async function fetchPage<T>(
+  language: string,
   path: string,
   filters: Filters = {},
   page = 1,
 ): Promise<MediaResponse<T>> {
   const params = new URLSearchParams({
     api_key: import.meta.env.VITE_TMDB_API_KEY,
-    language: "en-US",
+    language,
     page: String(page),
     ...filters,
   });
@@ -29,26 +30,26 @@ async function fetchPage<T>(
   return response.json();
 }
 
-export async function fetchTrendingMovies() {
-  const data = await fetchPage<MovieSummary>("trending/movie/week");
+export async function fetchTrendingMovies(language: string) {
+  const data = await fetchPage<MovieSummary>(language, "trending/movie/week");
   return data.results.slice(0, 10);
 }
 
-export async function fetchTrendingShows() {
-  const data = await fetchPage<MediaSummary>("trending/tv/week");
+export async function fetchTrendingShows(language: string) {
+  const data = await fetchPage<MediaSummary>(language, "trending/tv/week");
   return data.results.slice(0, 10);
 }
 
-export async function fetchPopularPeople() {
-  const data = await fetchPage<Person>("person/popular");
+export async function fetchPopularPeople(language: string) {
+  const data = await fetchPage<Person>(language, "person/popular");
   return data.results;
 }
 
-async function twoPages(type: MediaType, filters: Filters) {
+async function twoPages(language: string, type: MediaType, filters: Filters) {
   const path = "discover/" + type;
-  const first = await fetchPage<MediaSummary>(path, filters);
+  const first = await fetchPage<MediaSummary>(language, path, filters);
   if (first.total_pages < 2) return first.results;
-  const second = await fetchPage<MediaSummary>(path, filters, 2);
+  const second = await fetchPage<MediaSummary>(language, path, filters, 2);
   return [...first.results, ...second.results];
 }
 
@@ -63,10 +64,14 @@ function alternate(movies: MediaSummary[], shows: MediaSummary[]) {
   return items;
 }
 
-async function mixed(movieFilters: Filters, tvFilters = movieFilters) {
+async function mixed(
+  language: string,
+  movieFilters: Filters,
+  tvFilters = movieFilters,
+) {
   const [movies, shows] = await Promise.all([
-    fetchPage<MediaSummary>("discover/movie", movieFilters),
-    fetchPage<MediaSummary>("discover/tv", tvFilters),
+    fetchPage<MediaSummary>(language, "discover/movie", movieFilters),
+    fetchPage<MediaSummary>(language, "discover/tv", tvFilters),
   ]);
   return alternate(movies.results, shows.results);
 }
@@ -74,20 +79,22 @@ async function mixed(movieFilters: Filters, tvFilters = movieFilters) {
 const mostVotes = { sort_by: "vote_count.desc" };
 const bestRating = { sort_by: "vote_average.desc" };
 
-export function fetchMostVoted() {
-  return mixed(mostVotes);
+export function fetchMostVoted(language: string) {
+  return mixed(language, mostVotes);
 }
 
-export function fetchHighestRated() {
+export function fetchHighestRated(language: string) {
   return mixed(
+    language,
     { ...bestRating, "vote_count.gte": "5000" },
     { ...bestRating, "vote_count.gte": "2000" },
   );
 }
 
-export function fetchHiddenGems(year: number) {
+export function fetchHiddenGems(language: string, year: number) {
   const cutoff = `${year - 1}-12-31`;
   return mixed(
+    language,
     {
       ...bestRating,
       "vote_count.gte": "500",
@@ -103,11 +110,16 @@ export function fetchHiddenGems(year: number) {
   );
 }
 
-export function fetchBiggestHits(year: number, today: string) {
+export function fetchBiggestHits(
+  language: string,
+  year: number,
+  today: string,
+) {
   const from = `${year}-01-01`;
   const end = `${year}-12-31`;
   const to = today < end ? today : end;
   return mixed(
+    language,
     {
       ...mostVotes,
       "primary_release_date.gte": from,
@@ -126,9 +138,9 @@ function offsetDate(today: string, days: number) {
 // TMDB release types 2 and 3 cover limited and wide theatrical releases.
 const theatrical = { region: "US", with_release_type: "2|3" };
 
-export function fetchInTheaters(today: string) {
+export function fetchInTheaters(language: string, today: string) {
   const from = offsetDate(today, -41);
-  return twoPages("movie", {
+  return twoPages(language, "movie", {
     ...theatrical,
     ...mostVotes,
     "release_date.gte": from,
@@ -138,9 +150,9 @@ export function fetchInTheaters(today: string) {
   });
 }
 
-export function fetchComingSoon(today: string) {
+export function fetchComingSoon(language: string, today: string) {
   const tomorrow = offsetDate(today, 1);
-  return twoPages("movie", {
+  return twoPages(language, "movie", {
     ...theatrical,
     sort_by: "popularity.desc",
     "release_date.gte": tomorrow,
@@ -149,8 +161,8 @@ export function fetchComingSoon(today: string) {
   });
 }
 
-export function fetchAiringShows(today: string) {
-  return twoPages("tv", {
+export function fetchAiringShows(language: string, today: string) {
+  return twoPages(language, "tv", {
     ...mostVotes,
     "air_date.gte": today,
     "air_date.lte": offsetDate(today, 6),
@@ -158,10 +170,11 @@ export function fetchAiringShows(today: string) {
 }
 
 // Discover has no "exclude English" filter. Bound the number of pages per type.
-async function international(type: MediaType) {
+async function international(language: string, type: MediaType) {
   const results: MediaSummary[] = [];
   for (let page = 1; page <= 12; page++) {
     const data = await fetchPage<MediaSummary>(
+      language,
       "discover/" + type,
       mostVotes,
       page,
@@ -176,10 +189,10 @@ async function international(type: MediaType) {
   return results.slice(0, 20);
 }
 
-export async function fetchInternationalHits() {
+export async function fetchInternationalHits(language: string) {
   const [movies, shows] = await Promise.all([
-    international("movie"),
-    international("tv"),
+    international(language, "movie"),
+    international(language, "tv"),
   ]);
   return alternate(movies, shows);
 }

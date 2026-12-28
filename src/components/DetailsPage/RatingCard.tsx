@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { formatRating } from "../../utils/format";
 import StarIcon from "../Icons/StarIcon";
 
@@ -7,11 +8,13 @@ interface RatingCardProps {
 }
 
 function RatingCard({ voteAverage, voteCount }: RatingCardProps) {
+  const { t, i18n } = useTranslation();
+
   return (
     <div className="bg-surface border-border flex items-center justify-between rounded-xl border p-4">
       <div>
         {voteAverage === 0 || voteCount === 0 ? (
-          <span className="text-foreground text-lg">Not rated</span>
+          <span className="text-foreground text-lg">{t("unrated")}</span>
         ) : (
           <p className="flex items-center gap-3 text-xl">
             <StarIcon />
@@ -24,7 +27,10 @@ function RatingCard({ voteAverage, voteCount }: RatingCardProps) {
           </p>
         )}
       </div>
-      <p className="text-muted">{voteCount.toLocaleString("en-US")} votes</p>
+      <p className="text-muted">
+        {voteCount.toLocaleString(i18n.language)}{" "}
+        {t("votes", { count: voteCount })}
+      </p>
     </div>
   );
 }

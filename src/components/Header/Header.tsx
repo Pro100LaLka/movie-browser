@@ -1,11 +1,15 @@
+import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 import { HeaderNavLink } from "./HeaderNavLink";
 import useScrolled from "../../hooks/useScrolled";
 import clsx from "clsx";
 import Search from "./Search";
+import LanguageSwitcher from "./LanguageSwitcher";
 import logo from "../../assets/untitled.svg";
 
 export function Header() {
+  const { t } = useTranslation();
+
   const scrolled = useScrolled();
 
   const { pathname } = useLocation();
@@ -31,13 +35,16 @@ export function Header() {
           </span>
         </Link>
         <nav className="flex items-center gap-8 whitespace-nowrap xl:gap-12 2xl:gap-15">
-          <HeaderNavLink path={"/"} text={"Discover"} />
-          <HeaderNavLink path={"/movies"} text={"Movies"} />
-          <HeaderNavLink path={"/tv"} text={"TV Shows"} />
+          <HeaderNavLink path={"/"} text={t("discover")} />
+          <HeaderNavLink path={"/movies"} text={t("movies")} />
+          <HeaderNavLink path={"/tv"} text={t("shows")} />
         </nav>
       </div>
 
-      <Search key={pathname} />
+      <div className="flex items-center gap-5">
+        <LanguageSwitcher />
+        <Search key={pathname} />
+      </div>
     </header>
   );
 }

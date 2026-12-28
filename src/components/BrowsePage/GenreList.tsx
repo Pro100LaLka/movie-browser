@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import clsx from "clsx";
 import type { Genre } from "../../types/media";
 import HorizontalScroller from "../Shared/HorizontalScroller";
@@ -18,11 +19,13 @@ export function GenreList({
   selectedGenre,
   onGenreChange,
 }: GenreListProps) {
+  const { t } = useTranslation();
+
   return (
     <HorizontalScroller type="pill">
       <ul className="flex h-full w-max items-center gap-2 px-2">
-        {isPending && <li>Loading genres...</li>}
-        {error && <li>Error while loading genres</li>}
+        {isPending && <li>{t("loadingGenres")}</li>}
+        {error && <li>{t("genreError")}</li>}
         {genres &&
           selectedGenre &&
           [UNSELECTED_GENRE, ...genres].map((genre) => (
@@ -44,7 +47,7 @@ export function GenreList({
                     : "text-foreground bg-surface border-border hover:bg-surface-hover active:bg-surface-active cursor-pointer",
                 )}
               >
-                {genre.name}
+                {genre.id === 0 ? t("all") : genre.name}
               </label>
             </li>
           ))}

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router";
 import { fetchPersonDetails } from "../api/people";
@@ -10,13 +11,16 @@ import PersonHeading from "../components/PersonDetailsPage/PersonHeading";
 import Filmography from "../components/PersonDetailsPage/Filmography";
 
 function PersonDetailsPage() {
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
+
   const { id = "" } = useParams();
   const personId = Number(id);
   const validId =
     /^\d+$/.test(id) && Number.isSafeInteger(personId) && personId > 0;
   const query = useQuery({
-    queryKey: ["person", personId],
-    queryFn: () => fetchPersonDetails(personId),
+    queryKey: ["person", personId, language],
+    queryFn: () => fetchPersonDetails(language, personId),
     enabled: validId,
     staleTime: 1000 * 60 * 60,
   });
@@ -40,7 +44,7 @@ function PersonDetailsPage() {
     return (
       <DetailsError
         error={query.error}
-        title="Couldn't load person details"
+        title={t("personError")}
         onRetry={() => query.refetch()}
       />
     );

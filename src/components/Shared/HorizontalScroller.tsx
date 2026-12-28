@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import ArrowIcon from "../Icons/ArrowIcon";
 import clsx from "clsx";
@@ -8,6 +9,7 @@ interface HorizontalScrollerProps {
 }
 
 function HorizontalScroller({ children, type }: HorizontalScrollerProps) {
+  const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -69,6 +71,7 @@ function HorizontalScroller({ children, type }: HorizontalScrollerProps) {
       </div>
       <button
         tabIndex={-1}
+        aria-label={t("left")}
         onClick={() => scroll(-1)}
         className={clsx(
           "bg-surface-elevated hover:bg-surface-hover border-border text-foreground active:bg-surface-active z-1 col-start-1 row-start-1 flex shrink-0 cursor-pointer items-center justify-center border text-2xl",
@@ -81,6 +84,7 @@ function HorizontalScroller({ children, type }: HorizontalScrollerProps) {
       </button>
       <button
         tabIndex={-1}
+        aria-label={t("right")}
         onClick={() => scroll(1)}
         className={clsx(
           "bg-surface-elevated hover:bg-surface-hover border-border text-foreground active:bg-surface-active z-1 col-start-1 row-start-1 flex shrink-0 cursor-pointer items-center justify-center justify-self-end border text-2xl",

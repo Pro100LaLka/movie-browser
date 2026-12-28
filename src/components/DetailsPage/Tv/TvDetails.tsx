@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import useEpisodeSelection from "../../../hooks/useEpisodeSelection";
 import usePosters from "../../../hooks/usePosters";
 import EpisodeRatings from "./EpisodeRatings";
@@ -21,9 +22,12 @@ import Poster from "../Poster";
 import RatingCard from "../RatingCard";
 
 function TvDetails({ id }: { id: number }) {
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
+
   const tvQuery = useQuery({
-    queryKey: ["tv", id],
-    queryFn: () => fetchTvDetails(id),
+    queryKey: ["tv", id, language],
+    queryFn: () => fetchTvDetails(language, id),
     networkMode: "always",
     staleTime: 1000 * 60 * 60,
     gcTime: 1000 * 60 * 60,
@@ -31,8 +35,8 @@ function TvDetails({ id }: { id: number }) {
 
   const poster = usePosters("tv", id, tvQuery.data);
   const creditsQuery = useQuery({
-    queryKey: ["tv", "credits", id],
-    queryFn: () => fetchTvCredits(id),
+    queryKey: ["tv", "credits", id, language],
+    queryFn: () => fetchTvCredits(language, id),
     enabled: !!tvQuery.data,
     select: (data) =>
       [...data.cast].sort((a, b) => a.order - b.order).slice(0, 20),
@@ -41,8 +45,8 @@ function TvDetails({ id }: { id: number }) {
   });
 
   const similarQuery = useQuery({
-    queryKey: ["tv", "similar", id],
-    queryFn: () => fetchSimilarTvShows(id),
+    queryKey: ["tv", "similar", id, language],
+    queryFn: () => fetchSimilarTvShows(language, id),
     enabled: !!tvQuery.data,
     staleTime: 1000 * 60 * 60,
     gcTime: 1000 * 60 * 60,
@@ -57,7 +61,7 @@ function TvDetails({ id }: { id: number }) {
     return (
       <DetailsError
         error={tvQuery.error}
-        title="Couldn't load TV show details"
+        title={t("tvError")}
         onRetry={() => tvQuery.refetch()}
       />
     );

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import useSeasonQuery from "../../../hooks/useSeasonQuery";
 import clsx from "clsx";
@@ -24,6 +25,8 @@ function EpisodePicker({
   selected,
   onSelect,
 }: EpisodePickerProps) {
+  const { t } = useTranslation();
+
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [season, setSeason] = useState(selected.season);
@@ -74,7 +77,7 @@ function EpisodePicker({
     if (seasonQuery.isPending)
       return (
         <div role="status" className="space-y-3 p-2">
-          <span className="sr-only">Loading episodes...</span>
+          <span className="sr-only">{t("loadingEpisodes")}</span>
           {Array.from({ length: 6 }, (_, index) => (
             <div key={index} className="skeleton h-9 rounded-lg" />
           ))}
@@ -87,20 +90,18 @@ function EpisodePicker({
           role="alert"
           className="text-muted grid justify-items-center gap-3 py-12"
         >
-          Couldn't load episodes.
+          {t("episodesError")}
           <button
             className="text-primary cursor-pointer hover:underline"
             onClick={() => seasonQuery.refetch()}
           >
-            Try again
+            {t("retry")}
           </button>
         </div>
       );
 
     if (!episodes.length)
-      return (
-        <p className="text-muted py-12 text-center">No episodes available.</p>
-      );
+      return <p className="text-muted py-12 text-center">{t("noEpisodes")}</p>;
 
     return episodes.map((ep) => {
       const active =
@@ -117,10 +118,10 @@ function EpisodePicker({
           )}
         >
           <span className="font-medium wrap-anywhere">
-            {ep.episode_number}. {ep.name?.trim() || "Untitled"}
+            {ep.episode_number}. {ep.name?.trim() || t("untitled")}
           </span>
           <span className="text-muted text-sm whitespace-nowrap">
-            {ep.air_date ? formatDate(ep.air_date) : "TBA"}
+            {ep.air_date ? formatDate(ep.air_date) : t("unknownDate")}
           </span>
           {active && (
             <span className="text-sm">
@@ -151,13 +152,13 @@ function EpisodePicker({
           >
             <path d="M4 5h16M4 12h16M4 19h16" />
           </svg>
-          Episodes · S{selected.season} E{selected.number}
+          {t("episodes")} · S{selected.season} E{selected.number}
           <ArrowIcon direction="down" />
         </button>
         <div className="flex gap-1.25">
           <button
-            aria-label="Previous episode"
-            title="Previous episode"
+            aria-label={t("prevEpisode")}
+            title={t("prevEpisode")}
             className={stepButtonClass}
             disabled={!previousEpisode}
             onClick={() => previousEpisode && onSelect(previousEpisode)}
@@ -165,8 +166,8 @@ function EpisodePicker({
             <ArrowIcon direction="left" />
           </button>
           <button
-            aria-label="Next episode"
-            title="Next episode"
+            aria-label={t("nextEpisode")}
+            title={t("nextEpisode")}
             className={stepButtonClass}
             disabled={!nextEpisode}
             onClick={() => nextEpisode && onSelect(nextEpisode)}
@@ -195,11 +196,11 @@ function EpisodePicker({
                 id="episode-heading"
                 className="mt-1 text-2xl font-semibold sm:text-3xl"
               >
-                Choose an episode
+                {t("chooseEpisode")}
               </h2>
             </div>
             <button
-              aria-label="Close"
+              aria-label={t("close")}
               onClick={() => dialogRef.current?.close()}
               className="border-border hover:bg-surface-hover focus-visible:outline-primary size-10 shrink-0 cursor-pointer rounded-lg border text-2xl focus-visible:outline-2"
             >
@@ -210,7 +211,7 @@ function EpisodePicker({
           <div className="border-border my-5 grid gap-3 border-y py-4 sm:grid-cols-[10rem_minmax(0,1fr)]">
             <div
               role="group"
-              aria-label="Seasons"
+              aria-label={t("seasons")}
               className="border-border flex gap-1 overflow-auto sm:block sm:h-[min(45dvh,22rem)] sm:border-r sm:pr-3"
             >
               {seasons.map((s) => (
@@ -226,8 +227,8 @@ function EpisodePicker({
                   )}
                 >
                   {s.season_number === 0
-                    ? "Specials"
-                    : `Season ${s.season_number}`}
+                    ? t("specials")
+                    : t("season") + " " + s.season_number}
                   <span className="text-muted hidden text-sm sm:block">
                     {s.episode_count}
                   </span>
@@ -237,7 +238,7 @@ function EpisodePicker({
             <div
               key={season}
               role="group"
-              aria-label="Episodes"
+              aria-label={t("episodes")}
               className="h-[min(45dvh,22rem)] overflow-y-auto sm:pr-2"
             >
               {renderEpisodes()}
@@ -246,7 +247,7 @@ function EpisodePicker({
 
           <div className="flex items-center justify-between gap-2">
             <p className="text-muted text-sm">
-              Selected{" "}
+              {t("selected")}{" "}
               <span className="text-foreground ml-1 font-medium whitespace-nowrap">
                 S{draft.season} E{draft.number}
               </span>
@@ -259,7 +260,7 @@ function EpisodePicker({
               }}
               className="bg-primary hover:enabled:bg-primary-hover text-on-primary focus-visible:outline-primary cursor-pointer rounded-lg px-4 py-2.5 font-semibold outline-offset-3 focus-visible:outline-2 disabled:cursor-default disabled:opacity-50"
             >
-              Select episode
+              {t("select")}
             </button>
           </div>
         </div>

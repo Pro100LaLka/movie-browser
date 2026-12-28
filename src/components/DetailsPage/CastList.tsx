@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import type { Cast } from "../../types/media";
 import type { TvCast } from "../../types/tv";
@@ -11,9 +12,11 @@ interface CastListProps {
 }
 
 function CastList({ cast, isPending }: CastListProps) {
+  const { t } = useTranslation();
+
   return (
     <>
-      <h2 className="text-foreground text-4xl font-medium">Cast</h2>
+      <h2 className="text-foreground text-4xl font-medium">{t("cast")}</h2>
       {isPending ? (
         <CastSkeleton />
       ) : (

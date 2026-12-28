@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import clsx from "clsx";
 import LoadMore from "../components/Shared/LoadMore";
@@ -9,14 +10,15 @@ import StatusMessage from "../components/Shared/StatusMessage";
 import ExclamationIcon from "../components/Icons/ExclamationIcon";
 import EmptySearchIcon from "../components/Icons/EmptySearchIcon";
 
-const tabs = [
-  { type: "multi", label: "All", emptyMessage: "No results found" },
-  { type: "movie", label: "Movies", emptyMessage: "No movies found" },
-  { type: "tv", label: "TV Shows", emptyMessage: "No TV shows found" },
-  { type: "person", label: "People", emptyMessage: "No people found" },
-] as const;
-
 function SearchPage() {
+  const { t } = useTranslation();
+
+  const tabs = [
+    { type: "multi", label: t("all"), emptyMessage: t("noResults") },
+    { type: "movie", label: t("movies"), emptyMessage: t("noMovies") },
+    { type: "tv", label: t("shows"), emptyMessage: t("noShows") },
+    { type: "person", label: t("people"), emptyMessage: t("noPeople") },
+  ] as const;
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get("q")?.trim() ?? "";
   const navigate = useNavigate();
@@ -34,9 +36,9 @@ function SearchPage() {
       return (
         <StatusMessage
           icon={<ExclamationIcon />}
-          message="Couldn't load search results"
-          recommendation="Check your connection and try again."
-          buttonMessage="Try again"
+          message={t("searchFailed")}
+          recommendation={t("connection")}
+          buttonMessage={t("retry")}
           buttonAction={() => searchQuery.refetch()}
         />
       );
@@ -48,12 +50,8 @@ function SearchPage() {
         <StatusMessage
           icon={<EmptySearchIcon />}
           message={activeTab.emptyMessage}
-          recommendation={
-            all
-              ? "Check the spelling or try another title or name."
-              : "Try searching across movies, TV shows and people."
-          }
-          buttonMessage={all ? "Browse movies" : "See all results"}
+          recommendation={all ? t("spelling") : t("searchAll")}
+          buttonMessage={all ? t("browseMovies") : t("allResults")}
           buttonAction={() =>
             all ? navigate("/movies") : setSearchParams({ q: query })
           }
@@ -81,16 +79,17 @@ function SearchPage() {
       <div className="mt-5 flex flex-wrap items-center justify-between gap-5">
         <div className="min-w-0">
           <h1 className="text-foreground text-4xl font-medium wrap-anywhere">
-            Results for "{query}"
+            {t("resultsFor")}
+            {query}"
           </h1>
           <p className="text-muted mt-2.5" aria-live="polite">
             {results?.length ?? "—"}{" "}
-            {results?.length === 1 ? "result" : "results"} shown
+            {t("results", { count: results?.length ?? 0 })}
           </p>
         </div>
         <div
           role="group"
-          aria-label="Result type"
+          aria-label={t("type")}
           className="bg-surface border-border flex flex-wrap gap-0.5 rounded-xl border p-1"
         >
           {tabs.map((tab) => (

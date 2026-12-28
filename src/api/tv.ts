@@ -1,3 +1,4 @@
+import { fetchEnglishText } from "./englishFallback";
 import { HttpError } from "./HttpError";
 import type { RecommendationsResponse } from "../types/media";
 import type { MediaSort } from "../constants/media";
@@ -14,11 +15,12 @@ import { fetchMediaBatch, setSortAndDates } from "./media";
 const apiKey = import.meta.env.VITE_TMDB_API_KEY;
 
 async function fetchTvData<T>(
+  language: string,
   path: string,
   params = new URLSearchParams(),
 ): Promise<T> {
   params.set("api_key", apiKey);
-  params.set("language", "en-US");
+  params.set("language", language);
   const response = await fetch(
     `https://api.themoviedb.org/3/${path}?${params}`,
   );
@@ -27,6 +29,7 @@ async function fetchTvData<T>(
 }
 
 export function fetchTvShows(
+  language: string,
   genre: number,
   sorting: MediaSort,
   filters: TvFilters,
@@ -54,42 +57,54 @@ export function fetchTvShows(
   }
   if (sorting === "highest rated") params.set("vote_count.gte", "2000");
 
-  return fetchTvData("discover/tv", params);
+  return fetchTvData(language, "discover/tv", params);
 }
 
 export function fetchTvBatch(
+  language: string,
   genre: number,
   sorting: MediaSort,
   filters: TvFilters,
   startPage: number,
 ): Promise<TvBatch> {
   return fetchMediaBatch(startPage, (page) =>
-    fetchTvShows(genre, sorting, filters, page),
+    fetchTvShows(language, genre, sorting, filters, page),
   );
 }
 
-export function fetchTvDetails(seriesId: number): Promise<TvDetails> {
+export async function fetchTvDetails(
+  language: string,
+  seriesId: number,
+): Promise<TvDetails> {
   const params = new URLSearchParams({
     append_to_response: "external_ids,videos,images,content_ratings",
-    include_image_language: "en,null",
+    include_image_language: language === "ru-RU" ? "ru,en,null" : "en,null",
   });
-  return fetchTvData(`tv/${seriesId}`, params);
+  const show = await fetchTvData<TvDetails>(language, "tv/" + seriesId, params);
+  if (language !== "en-US" && !show.overview?.trim())
+    show.overview = await fetchEnglishText("tv/" + seriesId);
+  return show;
 }
 
-export function fetchTvCredits(seriesId: number): Promise<TvCreditsResponse> {
+export function fetchTvCredits(
+  language: string,
+  seriesId: number,
+): Promise<TvCreditsResponse> {
   // The regular credits endpoint only covers the latest season.
-  return fetchTvData(`tv/${seriesId}/aggregate_credits`);
+  return fetchTvData(language, `tv/${seriesId}/aggregate_credits`);
 }
 
 export function fetchSimilarTvShows(
+  language: string,
   seriesId: number,
 ): Promise<RecommendationsResponse> {
-  return fetchTvData(`tv/${seriesId}/recommendations`);
+  return fetchTvData(language, `tv/${seriesId}/recommendations`);
 }
 
 export function fetchSeasonDetails(
+  language: string,
   seriesId: number,
   seasonNumber: number,
 ): Promise<SeasonDetails> {
-  return fetchTvData(`tv/${seriesId}/season/${seasonNumber}`);
+  return fetchTvData(language, `tv/${seriesId}/season/${seasonNumber}`);
 }

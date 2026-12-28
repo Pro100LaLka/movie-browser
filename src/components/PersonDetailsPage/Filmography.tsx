@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import clsx from "clsx";
 import type { FilmographyEntry } from "../../types/person";
@@ -6,13 +7,14 @@ import MediaCard from "../Shared/MediaCard";
 import StatusMessage from "../Shared/StatusMessage";
 import EmptySearchIcon from "../Icons/EmptySearchIcon";
 
-const tabs = [
-  { type: "all", label: "All" },
-  { type: "movie", label: "Movies" },
-  { type: "tv", label: "TV Shows" },
-];
-
 function Filmography({ entries }: { entries: FilmographyEntry[] }) {
+  const { t } = useTranslation();
+
+  const tabs = [
+    { type: "all", label: t("all") },
+    { type: "movie", label: t("movies") },
+    { type: "tv", label: t("shows") },
+  ];
   const [type, setType] = useState("all");
   const [department, setDepartment] = useState("all");
   const [sort, setSort] = useState("votes");
@@ -42,7 +44,7 @@ function Filmography({ entries }: { entries: FilmographyEntry[] }) {
     <section>
       <div className="mb-6 flex flex-wrap items-center gap-5">
         <h2 className="text-3xl font-semibold">
-          Filmography{" "}
+          {t("filmography")}{" "}
           <span
             className="text-muted ml-1 text-xl font-normal"
             aria-live="polite"
@@ -55,7 +57,7 @@ function Filmography({ entries }: { entries: FilmographyEntry[] }) {
             <div
               className="bg-surface border-border flex rounded-xl border p-1"
               role="group"
-              aria-label="Media type"
+              aria-label={t("mediaType")}
             >
               {tabs.map((tab) => (
                 <button
@@ -76,39 +78,41 @@ function Filmography({ entries }: { entries: FilmographyEntry[] }) {
             <div className="flex flex-wrap gap-4 lg:ml-auto">
               <SelectField
                 id="role"
-                label="Role"
+                label={t("role")}
                 value={department}
                 onChange={setDepartment}
               >
-                <option value="all">All roles</option>
+                <option value="all">{t("roles")}</option>
                 {Array.from(departments)
                   .sort()
                   .map((role) => (
-                    <option key={role}>{role}</option>
+                    <option key={role} value={role}>
+                      {t("job." + role, { defaultValue: role })}
+                    </option>
                   ))}
               </SelectField>
               <SelectField
                 id="sort"
-                label="Sort by"
+                label={t("sortBy")}
                 value={sort}
                 onChange={setSort}
               >
-                <option value="votes">Most votes</option>
-                <option value="newest">Newest first</option>
-                <option value="oldest">Oldest first</option>
+                <option value="votes">{t("mostVotes")}</option>
+                <option value="newest">{t("newest")}</option>
+                <option value="oldest">{t("oldest")}</option>
               </SelectField>
             </div>
           </>
         )}
       </div>
       {!entries.length ? (
-        <p className="text-muted">No filmography available.</p>
+        <p className="text-muted">{t("noFilmography")}</p>
       ) : !visible.length ? (
         <StatusMessage
           icon={<EmptySearchIcon />}
-          message="No matching titles"
-          recommendation="Try a different role or media type."
-          buttonMessage="Clear filters"
+          message={t("noMatching")}
+          recommendation={t("changeRole")}
+          buttonMessage={t("clearFilters")}
           buttonAction={() => {
             setType("all");
             setDepartment("all");
@@ -122,7 +126,11 @@ function Filmography({ entries }: { entries: FilmographyEntry[] }) {
                 (role) =>
                   department === "all" || role.department === department,
               )
-              .map((role) => role.name)
+              .map((role) =>
+                role.department === "Acting" && role.name !== "Acting"
+                  ? role.name
+                  : t("job." + role.name, { defaultValue: role.name }),
+              )
               .join(", ");
             return (
               <li key={media.media_type + "-" + media.id}>

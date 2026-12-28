@@ -1,7 +1,9 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
 
 function BackToTopBtn() {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
 
   function scrollUp() {
@@ -20,6 +22,7 @@ function BackToTopBtn() {
 
   return (
     <button
+      aria-label={t("backTop")}
       onClick={scrollUp}
       tabIndex={-1}
       className={clsx(

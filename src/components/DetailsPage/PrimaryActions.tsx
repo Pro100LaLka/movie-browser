@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import getTrailer from "../../utils/getTrailer";
 import type { EpisodeSelection, TvDetails } from "../../types/tv";
@@ -17,6 +18,8 @@ interface PrimaryActionsProps {
 }
 
 function PrimaryActions({ media, posterPath, episode }: PrimaryActionsProps) {
+  const { t } = useTranslation();
+
   const mediaType = "title" in media ? "movie" : "tv";
   const imdbId = "title" in media ? media.imdb_id : media.external_ids?.imdb_id;
   const videos = media.videos?.results ?? [];
@@ -39,7 +42,7 @@ function PrimaryActions({ media, posterPath, episode }: PrimaryActionsProps) {
       await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
     } catch {
-      window.prompt("Copy this link", window.location.href);
+      window.prompt(t("copyLink"), window.location.href);
     }
   }
 
@@ -56,20 +59,20 @@ function PrimaryActions({ media, posterPath, episode }: PrimaryActionsProps) {
           href={`https://www.youtube.com/watch?v=${trailer.key}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-foreground bg-surface hover:bg-surface-hover active:bg-surface-active border-border hover:border-border-hover outline-primary flex items-center justify-center gap-3 rounded-lg border px-5 py-2.5 font-semibold outline-offset-3 focus-visible:outline-2"
+          className="text-foreground bg-surface hover:bg-surface-hover active:bg-surface-active border-border hover:border-border-hover outline-primary flex items-center justify-center gap-3 rounded-lg border px-4 py-2.5 font-semibold outline-offset-3 focus-visible:outline-2 2xl:px-5"
         >
           <PlayIcon />
-          Watch trailer
+          {t("trailerShort")}
         </a>
       )}
 
       {imdbId && (
         <a
           href={`https://www.imdb.com/title/${imdbId}/`}
-          aria-label="View on IMDb"
-          title="View on IMDb"
+          aria-label={t("imdb")}
+          title={t("imdb")}
           target="_blank"
-          className="text-foreground hover:bg-surface border-border hover:border-border-hover active:bg-surface-hover active:border-border-active outline-primary flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-5 py-2.5 outline-offset-3 focus-visible:outline-2"
+          className="text-foreground hover:bg-surface border-border hover:border-border-hover active:bg-surface-hover active:border-border-active outline-primary flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-2.5 outline-offset-3 focus-visible:outline-2 2xl:px-5"
         >
           <ImdbLogo />
           <RedirectIcon />
@@ -78,10 +81,10 @@ function PrimaryActions({ media, posterPath, episode }: PrimaryActionsProps) {
       <button
         onClick={shareLink}
         onBlur={() => setCopied(false)}
-        className="text-foreground hover:bg-surface border-border hover:border-border-hover active:bg-surface-hover active:border-border-active outline-primary flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-5 py-2.5 outline-offset-3 focus-visible:outline-2"
+        className="text-foreground hover:bg-surface border-border hover:border-border-hover active:bg-surface-hover active:border-border-active outline-primary flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-2.5 outline-offset-3 focus-visible:outline-2 2xl:px-5"
       >
         <ShareIcon />
-        {copied ? "Link copied" : "Share"}
+        {copied ? t("copied") : t("share")}
       </button>
     </div>
   );

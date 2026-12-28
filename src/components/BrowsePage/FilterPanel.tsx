@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   DECADES,
   LANGUAGES,
@@ -27,6 +28,11 @@ function FilterPanel({
   onYearsChange,
   onReset,
 }: FilterPanelProps) {
+  const { t, i18n } = useTranslation();
+
+  const languages = new Intl.DisplayNames([i18n.language], {
+    type: "language",
+  });
   const range = RUNTIME_RANGES[mediaType];
 
   return (
@@ -34,7 +40,7 @@ function FilterPanel({
       <div className="flex flex-wrap items-end gap-5">
         <div>
           <p className="text-muted mb-1.5 text-xs font-medium tracking-wide uppercase">
-            {mediaType === "tv" ? "Premiere year" : "Release year"}
+            {mediaType === "tv" ? t("premiereYear") : t("releaseYear")}
           </p>
           <div className="text-muted flex items-center gap-2">
             <YearPicker
@@ -55,33 +61,35 @@ function FilterPanel({
 
         <RangeField
           id="runtime_max"
-          label={mediaType === "tv" ? "Episode length" : "Runtime"}
+          label={mediaType === "tv" ? t("episodeLength") : t("runtime")}
           value={filters.runtimeMax ?? range.max}
           {...range}
-          formatValue={(v) => (v >= range.max ? "Any" : `Up to ${v} min`)}
+          formatValue={(v) =>
+            v >= range.max ? t("any") : t("upTo", { value: v })
+          }
           onCommit={(v) => onChange("runtime_max", v === range.max ? "" : v)}
         />
         <RangeField
           id="rating_min"
-          label="Min rating"
+          label={t("minRating")}
           value={filters.ratingMin}
           {...RATING_RANGE}
-          formatValue={(v) => (v === 0 ? "Any" : `${v.toFixed(1)}+`)}
+          formatValue={(v) => (v === 0 ? t("any") : `${v.toFixed(1)}+`)}
           onCommit={(v) => onChange("rating_min", v)}
         />
 
         <SelectField
           id="lang"
-          label="Language"
+          label={t("language")}
           value={filters.lang}
           onChange={(v) => onChange("lang", v)}
         >
           <option value="" className="bg-surface">
-            Any language
+            {t("anyLanguage")}
           </option>
           {LANGUAGES.map((l) => (
             <option key={l.code} value={l.code} className="bg-surface">
-              {l.name}
+              {languages.of(l.code)}
             </option>
           ))}
         </SelectField>
@@ -92,7 +100,7 @@ function FilterPanel({
           disabled={!canReset}
           className="border-border text-foreground hover:bg-surface-hover h-10.5 shrink-0 cursor-pointer rounded-lg border px-4.5 text-sm disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent"
         >
-          Reset
+          {t("reset")}
         </button>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
@@ -104,7 +112,7 @@ function FilterPanel({
             onClick={() => onYearsChange(from, to)}
             className="text-foreground border-border hover:bg-surface-hover aria-pressed:bg-primary aria-pressed:text-on-primary focus-visible:outline-primary cursor-pointer rounded-full border px-4 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 aria-pressed:border-transparent aria-pressed:font-medium"
           >
-            {from ? from + "s" : "All years"}
+            {from ? t("decade", { year: from }) : t("allYears")}
           </button>
         ))}
       </div>

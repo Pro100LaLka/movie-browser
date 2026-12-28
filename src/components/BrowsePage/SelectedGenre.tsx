@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { UNSELECTED_GENRE } from "../../constants/media";
 import type { Genre } from "../../types/media";
 
@@ -7,12 +8,14 @@ interface SelectedGenreProps {
 }
 
 function SelectedGenre({ selectedGenre, onGenreChange }: SelectedGenreProps) {
+  const { t } = useTranslation();
+
   return (
     <>
       {selectedGenre && selectedGenre.id !== 0 && (
         <div className="-mt-1 flex items-center">
           <p className="text-primary-hover text-xl">
-            Genre: {selectedGenre.name}
+            {t("genreLabel")} {selectedGenre.name}
           </p>
           <button
             tabIndex={-1}
@@ -25,7 +28,7 @@ function SelectedGenre({ selectedGenre, onGenreChange }: SelectedGenreProps) {
             onClick={() => onGenreChange(UNSELECTED_GENRE)}
             className="text-foreground hover:text-muted outline-primary ml-3 rounded-md px-2 py-1 underline underline-offset-2 focus-visible:outline-2"
           >
-            Clear filter
+            {t("clearFilter")}
           </button>
         </div>
       )}

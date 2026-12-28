@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import SearchIcon from "../Icons/SearchIcon";
 import { useRef, useState } from "react";
 import useDebouncedValue from "../../hooks/useDebouncedValue";
@@ -7,6 +8,8 @@ import SearchSuggestionsList from "./SearchSuggestionsList";
 import { useNavigate, useSearchParams } from "react-router";
 
 function Search() {
+  const { t } = useTranslation();
+
   const [searchParams] = useSearchParams();
 
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
@@ -38,12 +41,12 @@ function Search() {
       }}
       className="relative"
     >
-      <label className="bg-background/80 text-foreground border-border has-focus:outline-primary flex min-w-100 cursor-text items-center gap-4 rounded-lg border px-4 py-2.5 has-focus:outline-2">
+      <label className="bg-background/80 text-foreground border-border has-focus:outline-primary flex w-80 cursor-text items-center gap-4 rounded-lg border px-4 py-2.5 has-focus:outline-2 lg:w-100">
         <SearchIcon />
         <form className="flex-1" onSubmit={handleSubmit}>
           <input
             className="placeholder:text-muted w-full focus:outline-none"
-            placeholder="Search movies, TV shows, people..."
+            placeholder={t("searchPlaceholder")}
             type="text"
             name="search-bar"
             ref={searchRef}

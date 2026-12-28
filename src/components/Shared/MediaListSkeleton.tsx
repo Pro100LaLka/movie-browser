@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import MediaCardSkeleton from "./MediaCardSkeleton";
 
 interface MediaListSkeletonProps {
@@ -5,9 +6,11 @@ interface MediaListSkeletonProps {
 }
 
 function MediaListSkeleton({ rows = 1 }: MediaListSkeletonProps) {
+  const { t } = useTranslation();
+
   return (
     <div role="status" className="space-y-6">
-      <span className="sr-only">Loading titles...</span>
+      <span className="sr-only">{t("loadingTitles")}</span>
       {Array.from({ length: rows }, (_, row) => (
         <div
           key={row}

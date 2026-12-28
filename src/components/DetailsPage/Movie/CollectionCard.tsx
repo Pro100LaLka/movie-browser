@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { Collection } from "../../../types/media";
 import ArrowIcon from "../../Icons/ArrowIcon";
 
@@ -6,6 +7,8 @@ interface CollectionCardProps {
 }
 
 function CollectionCard({ collection }: CollectionCardProps) {
+  const { t } = useTranslation();
+
   return (
     <div className="bg-surface border-border relative overflow-hidden rounded-xl border">
       <img
@@ -25,7 +28,7 @@ function CollectionCard({ collection }: CollectionCardProps) {
         </div>
         <div>
           <h2 className="text-muted text-sm tracking-wider uppercase">
-            part of a collection
+            {t("collection")}
           </h2>
           <p className="text-foreground mt-1 text-2xl font-semibold">
             {collection.name}
@@ -33,7 +36,7 @@ function CollectionCard({ collection }: CollectionCardProps) {
         </div>
         <div className="ml-auto">
           <button className="text-foreground border-border-hover bg-surface/70 hover:bg-surface-hover/70 hover:border-border-active active:bg-surface-active/70 flex items-center gap-2 rounded-lg border-2 px-4 py-2 font-medium">
-            View collection
+            {t("viewCollection")}
             <ArrowIcon direction="right" />
           </button>
         </div>

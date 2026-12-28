@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import useMovieDetailsQuery from "../../../hooks/useMovieDetailsQuery";
 import usePosters from "../../../hooks/usePosters";
 import CastList from "../CastList";
@@ -17,12 +18,15 @@ import DetailsError from "../DetailsError";
 import DetailsSkeleton from "../DetailsSkeleton";
 
 function MovieDetails({ id }: { id: number }) {
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
+
   const movieDetailsQuery = useMovieDetailsQuery(id);
   const poster = usePosters("movie", id, movieDetailsQuery.data);
 
   const creditsQuery = useQuery({
-    queryKey: ["credits", id],
-    queryFn: () => fetchCredits(id),
+    queryKey: ["credits", id, language],
+    queryFn: () => fetchCredits(language, id),
     enabled: !!movieDetailsQuery.data,
     select: selectKeyCredits,
 
@@ -31,8 +35,8 @@ function MovieDetails({ id }: { id: number }) {
   });
 
   const similarQuery = useQuery({
-    queryKey: ["movies", "similar", id],
-    queryFn: () => fetchSimilarMovies(id),
+    queryKey: ["movies", "similar", id, language],
+    queryFn: () => fetchSimilarMovies(language, id),
     enabled: !!movieDetailsQuery.data,
 
     staleTime: 1000 * 60 * 60,
@@ -45,7 +49,7 @@ function MovieDetails({ id }: { id: number }) {
     return (
       <DetailsError
         error={movieDetailsQuery.error}
-        title="Couldn't load movie details"
+        title={t("movieError")}
         onRetry={() => movieDetailsQuery.refetch()}
       />
     );

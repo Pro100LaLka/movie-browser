@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   useEffect,
   useRef,
@@ -20,6 +21,8 @@ const arrow =
   "absolute top-1/2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-white/20 bg-black/70 text-xl text-white hover:bg-black/90 focus-visible:outline-primary";
 
 function Poster({ title, path, index, posters, select }: PosterProps) {
+  const { t } = useTranslation();
+
   const dialog = useRef<HTMLDialogElement>(null);
   const [expanded, setExpanded] = useState(false);
   const touchStart = useRef<Touch | null>(null);
@@ -67,14 +70,14 @@ function Poster({ title, path, index, posters, select }: PosterProps) {
     <>
       <button
         className={`${arrow} left-2`}
-        aria-label="Previous poster"
+        aria-label={t("prevPoster")}
         onClick={() => move(-1)}
       >
         <ArrowIcon direction="left" />
       </button>
       <button
         className={`${arrow} right-2`}
-        aria-label="Next poster"
+        aria-label={t("nextPoster")}
         onClick={() => move(1)}
       >
         <ArrowIcon direction="right" />
@@ -101,7 +104,7 @@ function Poster({ title, path, index, posters, select }: PosterProps) {
     >
       <button
         className="focus-visible:outline-primary size-full cursor-zoom-in touch-pan-y focus-visible:-outline-offset-2"
-        aria-label={`Enlarge ${title} poster`}
+        aria-label={t("enlarge", { title })}
         onClick={() => {
           setExpanded(true);
           dialog.current?.showModal();
@@ -118,7 +121,7 @@ function Poster({ title, path, index, posters, select }: PosterProps) {
       </div>
       <dialog
         ref={dialog}
-        aria-label={`${title} posters`}
+        aria-label={t("posters", { title })}
         onClose={() => setExpanded(false)}
         onClick={(event) => {
           if (event.target === event.currentTarget) dialog.current?.close();
@@ -130,11 +133,11 @@ function Poster({ title, path, index, posters, select }: PosterProps) {
             <img
               className="absolute inset-0 m-auto max-h-full max-w-full touch-pan-y"
               src={`https://image.tmdb.org/t/p/original${path}`}
-              alt={`${title} poster`}
+              alt={t("poster", { title })}
             />
             {navigation}
             <button
-              aria-label="Close poster"
+              aria-label={t("closePoster")}
               className="absolute top-3 right-3 grid size-11 cursor-pointer place-items-center rounded-full bg-black/75 text-3xl hover:bg-black"
               onClick={() => dialog.current?.close()}
             >
@@ -145,7 +148,7 @@ function Poster({ title, path, index, posters, select }: PosterProps) {
                 className="absolute top-3 left-3 cursor-pointer rounded-full bg-black/75 px-4 py-2 text-sm hover:bg-black"
                 onClick={() => select(0)}
               >
-                Restore original
+                {t("restore")}
               </button>
             )}
           </>

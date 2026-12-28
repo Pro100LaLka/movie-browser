@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { useEffect, useState, type ReactNode } from "react";
 import clsx from "clsx";
 import type { MovieDetails } from "../../types/movies";
@@ -10,7 +12,7 @@ interface StickyWatchBarProps {
   children: ReactNode;
 }
 
-function getMetadata(media: MovieDetails | TvDetails) {
+function getMetadata(t: TFunction, media: MovieDetails | TvDetails) {
   if ("title" in media) {
     return [
       media.release_date?.slice(0, 4),
@@ -22,15 +24,15 @@ function getMetadata(media: MovieDetails | TvDetails) {
 
   const start = media.first_air_date?.slice(0, 4);
   const end = media.in_production
-    ? "Present"
+    ? t("present")
     : media.last_air_date?.slice(0, 4);
   const years = start && end && start !== end ? `${start} – ${end}` : start;
   const seasons = media.number_of_seasons;
   const episodes = media.number_of_episodes;
   return [
     years,
-    `${seasons} season${seasons === 1 ? "" : "s"}`,
-    `${episodes} episode${episodes === 1 ? "" : "s"}`,
+    seasons + " " + t("seasonCount", { count: seasons }),
+    episodes + " " + t("episodeCount", { count: episodes }),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -41,6 +43,8 @@ export default function StickyWatchBar({
   posterPath,
   children,
 }: StickyWatchBarProps) {
+  const { t } = useTranslation();
+
   const [top, setTop] = useState(0);
   const [pastPoster, setPastPoster] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -72,7 +76,7 @@ export default function StickyWatchBar({
   const title = "title" in media ? media.title : media.name;
   return (
     <aside
-      aria-label="Quick watch"
+      aria-label={t("quickWatch")}
       inert={!visible}
       style={{ top }}
       className={clsx(
@@ -97,14 +101,14 @@ export default function StickyWatchBar({
             {title}
           </p>
           <p className="text-muted mt-0.5 truncate text-sm">
-            {getMetadata(media)}
+            {getMetadata(t, media)}
           </p>
         </div>
         <div className="col-span-2 row-start-2 shrink-0 justify-self-end">
           {children}
         </div>
         <button
-          aria-label="Dismiss watch bar"
+          aria-label={t("dismiss")}
           onClick={() => setDismissed(true)}
           className="text-muted hover:text-foreground hover:bg-surface-hover focus-visible:outline-primary grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg text-2xl focus-visible:outline-2"
         >

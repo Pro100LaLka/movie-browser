@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { fetchMovieBatch } from "../api/movies";
 import { fetchTvBatch } from "../api/tv";
@@ -16,12 +17,15 @@ function useMediaQuery(
   filters: MediaFilters,
   enabled: boolean,
 ) {
+  const { i18n } = useTranslation();
+  const language = i18n.language;
+
   const fetchBatch = mediaType === "tv" ? fetchTvBatch : fetchMovieBatch;
 
   return useInfiniteQuery({
-    queryKey: [mediaType, "infinite", genreId, sorting, filters],
+    queryKey: [mediaType, "infinite", genreId, sorting, filters, language],
     queryFn: ({ pageParam }): Promise<MediaBatch<MediaSummary>> =>
-      fetchBatch(genreId, sorting, filters, pageParam),
+      fetchBatch(language, genreId, sorting, filters, pageParam),
 
     initialPageParam: 1,
     getNextPageParam: (lastBatch) => {

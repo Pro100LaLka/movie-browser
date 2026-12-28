@@ -41,11 +41,12 @@ export function setSortAndDates(
 }
 
 export async function fetchMediaGenres(
+  language: string,
   mediaType: MediaType,
 ): Promise<GenreResponse> {
   const params = new URLSearchParams({
     api_key: apiKey,
-    language: "en-US",
+    language,
   });
   const response = await fetch(
     `https://api.themoviedb.org/3/genre/${mediaType}/list?${params}`,

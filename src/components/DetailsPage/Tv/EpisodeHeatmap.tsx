@@ -1,4 +1,5 @@
-﻿import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { useEffect, useRef } from "react";
 import clsx from "clsx";
 import useImdbRatings from "../../../hooks/useImdbRatings";
 import useSeasonQuery from "../../../hooks/useSeasonQuery";
@@ -47,6 +48,8 @@ function SeasonColumn({
   isHidden,
   onSelect,
 }: GridProps & { season: SeasonSummary; rows: number[] }) {
+  const { t } = useTranslation();
+
   const ref = useRef<HTMLDivElement>(null);
   const visible = useVisible(ref);
   const s = season.season_number;
@@ -80,7 +83,7 @@ function SeasonColumn({
   return (
     <div ref={ref} className={clsx(column, "max-w-24 min-w-14 flex-1")}>
       <div className={heading}>
-        {s === 0 ? "Specials" : `S${s}`}
+        {s === 0 ? t("specials") : `S${s}`}
         {source === "IMDb" && !imdb && !isHidden(s, 1) && (
           <small className="text-muted text-[10px]">TMDB</small>
         )}
@@ -95,12 +98,12 @@ function SeasonColumn({
         const color = score ? ratingColor(Number(score)) : undefined;
         const active = s === selected.season && number === selected.number;
         const label = hidden
-          ? "Rating hidden"
-          : (score ?? (loading ? "Loading" : "Not rated"));
+          ? t("hidden")
+          : (score ?? (loading ? t("loading") : t("unrated")));
         return (
           <button
             key={number}
-            aria-label={`Season ${s}, episode ${number}, ${label}`}
+            aria-label={t("episodeLabel", { season: s, number, label })}
             aria-pressed={active}
             onClick={() => onSelect({ season: s, number })}
             className={clsx(
@@ -115,7 +118,7 @@ function SeasonColumn({
             )}
             style={{ backgroundColor: color }}
           >
-            {score ?? (hidden ? "–" : loading ? "…" : "N/A")}
+            {score ?? (hidden ? "–" : loading ? "…" : t("na"))}
           </button>
         );
       })}
@@ -127,7 +130,7 @@ function SeasonColumn({
             className="text-primary cursor-pointer text-xs"
             onClick={() => tmdb.refetch()}
           >
-            Retry
+            {t("retryShort")}
           </button>
         ) : (
           average
@@ -147,6 +150,8 @@ export default function EpisodeHeatmap({
   onRetry,
   ...grid
 }: HeatmapProps) {
+  const { t, i18n } = useTranslation();
+
   const { selected, onSelect, source } = grid;
   // Specials can have many more rows than any of the regular seasons.
   const seasons = allSeasons.filter((s) =>
@@ -200,7 +205,7 @@ export default function EpisodeHeatmap({
       <div
         ref={scroller}
         role="group"
-        aria-label="Episode heatmap"
+        aria-label={t("heatmap")}
         className="mx-auto flex max-h-[clamp(280px,62vh,640px)] w-full [scrollbar-width:thin] gap-1.5 overflow-auto pr-1"
         style={{ maxWidth: 60 + seasons.length * 102 }}
       >
@@ -216,29 +221,29 @@ export default function EpisodeHeatmap({
               E{number}
             </span>
           ))}
-          <span className={clsx(footer, "text-muted")}>AVG</span>
+          <span className={clsx(footer, "text-muted")}>{t("average")}</span>
         </div>
         {seasons.map((s) => (
           <SeasonColumn key={s.id} season={s} rows={rows} {...grid} />
         ))}
       </div>
       <aside
-        aria-label="Selected episode"
+        aria-label={t("selectedEpisode")}
         className="border-border from-surface-elevated to-surface rounded-2xl border bg-linear-to-br p-5"
       >
         <div className="text-primary flex items-center justify-between gap-2 text-xs font-semibold tracking-widest">
-          SELECTED EPISODE
+          {t("selectedLabel")}
           <span>
             S{selected.season}E{selected.number}
           </span>
         </div>
         <h3 className="mt-4 text-2xl leading-tight font-semibold wrap-anywhere">
-          {episode?.name || (loading ? "Loading…" : "Episode unavailable")}
+          {episode?.name || (loading ? t("pending") : t("unavailable"))}
         </h3>
         {episode && (
           <p className="text-muted mt-2 text-sm">
             {formatDate(episode.air_date)}
-            {episode.runtime ? ` · ${episode.runtime} min` : ""}
+            {episode.runtime ? ` · ${episode.runtime} ${t("min")}` : ""}
           </p>
         )}
         <div className="mt-6">
@@ -254,23 +259,25 @@ export default function EpisodeHeatmap({
             </>
           ) : (
             <span className="text-muted">
-              {loading ? "Loading rating…" : "Not rated"}
+              {loading ? t("loadingRating") : t("unrated")}
             </span>
           )}
           <p className="text-muted mt-1 text-sm">
             {fallback ? "TMDB" : source}
-            {votes ? ` · ${votes.toLocaleString("en-US")} votes` : ""}
+            {votes
+              ? ` · ${votes.toLocaleString(i18n.language)} ${t("votes", { count: votes })}`
+              : ""}
           </p>
         </div>
         {!loading && (onRetry || fallback) && (
           <p className="text-muted mt-3 text-sm">
-            {fallback && "IMDb unavailable. "}
+            {fallback && t("imdbError") + " "}
             {onRetry && (
               <button
                 className="text-primary cursor-pointer"
                 onClick={() => onRetry()}
               >
-                Try again
+                {t("retry")}
               </button>
             )}
           </p>
@@ -289,11 +296,11 @@ export default function EpisodeHeatmap({
             >
               {step < 0 ? (
                 <>
-                  <ArrowIcon direction="left" /> Prev
+                  <ArrowIcon direction="left" /> {t("prev")}
                 </>
               ) : (
                 <>
-                  Next <ArrowIcon direction="right" />
+                  {t("next")} <ArrowIcon direction="right" />
                 </>
               )}
             </button>

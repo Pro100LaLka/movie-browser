@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import SortDropdown from "../components/BrowsePage/SortDropdown";
 import {
@@ -27,9 +28,10 @@ interface BrowsePageProps {
 }
 
 function BrowsePage({ mediaType }: BrowsePageProps) {
-  const title = mediaType === "tv" ? "TV Shows" : "Movies";
-  const itemName = mediaType === "tv" ? "TV show" : "movie";
-  const items = itemName + "s";
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
+
+  const title = mediaType === "tv" ? t("shows") : t("movies");
   const [searchParams, setSearchParams] = useSearchParams();
 
   const sortParam = searchParams.get("sort");
@@ -49,8 +51,8 @@ function BrowsePage({ mediaType }: BrowsePageProps) {
   }
 
   const genresQuery = useQuery({
-    queryKey: ["genres", mediaType],
-    queryFn: () => fetchMediaGenres(mediaType),
+    queryKey: ["genres", mediaType, language],
+    queryFn: () => fetchMediaGenres(language, mediaType),
     staleTime: 1000 * 60 * 60 * 24 * 7,
     gcTime: 1000 * 60 * 60 * 24 * 7,
   });
@@ -115,9 +117,9 @@ function BrowsePage({ mediaType }: BrowsePageProps) {
       return (
         <StatusMessage
           icon={<ExclamationIcon />}
-          message={`Couldn't load ${items}`}
-          recommendation="Check your connection and try again."
-          buttonMessage="Try again"
+          message={t(mediaType === "tv" ? "failedShows" : "failedMovies")}
+          recommendation={t("connection")}
+          buttonMessage={t("retry")}
           buttonAction={() => mediaQuery.refetch()}
         />
       );
@@ -128,9 +130,9 @@ function BrowsePage({ mediaType }: BrowsePageProps) {
         return (
           <StatusMessage
             icon={<FilterIcon />}
-            message={`No ${items} match your filters`}
-            recommendation="Try a wider year range or remove a filter."
-            buttonMessage="Clear filters"
+            message={t(mediaType === "tv" ? "filteredShows" : "filteredMovies")}
+            recommendation={t("wider")}
+            buttonMessage={t("clearFilters")}
             buttonAction={clearAll}
           />
         );
@@ -139,9 +141,9 @@ function BrowsePage({ mediaType }: BrowsePageProps) {
       return (
         <StatusMessage
           icon={<ExclamationIcon />}
-          message={`No ${items} available`}
-          recommendation="Refresh the list or check back later."
-          buttonMessage={mediaQuery.isFetching ? "Refreshing..." : "Refresh"}
+          message={t(mediaType === "tv" ? "emptyShows" : "emptyMovies")}
+          recommendation={t("checkLater")}
+          buttonMessage={mediaQuery.isFetching ? t("refreshing") : t("refresh")}
           buttonAction={() => mediaQuery.refetch()}
         />
       );
@@ -158,13 +160,15 @@ function BrowsePage({ mediaType }: BrowsePageProps) {
           <p className="text-muted">
             {totalResults === undefined
               ? "—"
-              : totalResults.toLocaleString("en-US")}{" "}
-            {totalResults === 1 ? itemName : items}
+              : totalResults.toLocaleString(i18n.language)}{" "}
+            {t(mediaType === "tv" ? "showCount" : "movieCount", {
+              count: totalResults ?? 0,
+            })}
           </p>
         </div>
         <div className="flex items-center gap-2 self-end">
           <label htmlFor="sorting" className="text-muted">
-            Sort by
+            {t("sortBy")}
           </label>
           <SortDropdown sorting={sorting} onSortingChange={changeSorting} />
         </div>

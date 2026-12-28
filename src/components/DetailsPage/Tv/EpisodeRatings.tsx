@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useRef, useState, useEffect } from "react";
 import clsx from "clsx";
 import useSeasonQuery from "../../../hooks/useSeasonQuery";
@@ -32,6 +33,8 @@ function EpisodeRatings({
   selected,
   onSelect,
 }: EpisodeRatingsProps) {
+  const { t, i18n } = useTranslation();
+
   const [hideLater, setHideLater] = useState(true);
   const [heatmap, setHeatmap] = useState(false);
   const [season, setSeason] = useState(selected.season);
@@ -121,14 +124,14 @@ function EpisodeRatings({
     const rating = hidden ? undefined : getScore(ep);
     const score = rating !== undefined ? formatRating(rating) : null;
     const color = score ? ratingColor(Number(score)) : undefined;
-    const label = hidden ? "Rating hidden" : (score ?? "Not rated");
+    const label = hidden ? t("hidden") : (score ?? t("unrated"));
 
     return (
       <button
         key={ep.id}
         ref={active ? selectedBar : null}
         aria-pressed={active}
-        aria-label={`Season ${season}, episode ${number}, ${label}`}
+        aria-label={t("episodeLabel", { season: season, number, label })}
         onClick={() => onSelect({ season, number })}
         onMouseEnter={() => setHovered(ep)}
         onFocus={() => setHovered(ep)}
@@ -159,7 +162,7 @@ function EpisodeRatings({
           ) : hidden ? (
             "–"
           ) : (
-            "N/A"
+            t("na")
           )}
         </span>
         <span
@@ -184,14 +187,14 @@ function EpisodeRatings({
   const inspectedScore = inspected && getScore(inspected);
 
   return (
-    <section aria-label="Episode ratings" className="text-foreground">
+    <section aria-label={t("ratings")} className="text-foreground">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-4">
-            <h2 className="text-4xl font-medium">Episode ratings</h2>
+            <h2 className="text-4xl font-medium">{t("ratings")}</h2>
             <div
               role="group"
-              aria-label="Rating source"
+              aria-label={t("source")}
               className="bg-surface border-border flex rounded-lg border p-1 text-sm font-medium"
             >
               {(["IMDb", "TMDB"] as const).map((name) => (
@@ -213,8 +216,10 @@ function EpisodeRatings({
           </div>
           <p className="text-muted mt-2 text-sm">
             {heatmap
-              ? "Select a tile to choose an episode"
-              : `${season === 0 ? "Specials" : "Season " + season} · Select a bar to choose an episode`}
+              ? t("tile")
+              : (season === 0 ? t("specials") : t("season") + " " + season) +
+                " · " +
+                t("barHint")}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-5">
@@ -236,7 +241,8 @@ function EpisodeRatings({
               checked={hideLater}
               onChange={(event) => setHideLater(event.target.checked)}
             />
-            Hide ratings after S{selected.season} E{selected.number}
+            {t("hideAfter")}
+            {selected.season} E{selected.number}
           </label>
           <button
             aria-expanded={heatmap}
@@ -263,7 +269,7 @@ function EpisodeRatings({
                 }
               />
             </svg>
-            {heatmap ? "Back to bars" : "Show heatmap"}
+            {heatmap ? t("bars") : t("showHeatmap")}
           </button>
         </div>
       </div>
@@ -301,23 +307,21 @@ function EpisodeRatings({
             {!!episodes.length &&
               (fallback || (usingImdb && imdbQuery.isRefetchError)) && (
                 <p role="status" className="text-muted mb-3 px-1 text-sm">
-                  {fallback
-                    ? "IMDb ratings unavailable. Showing TMDB ratings."
-                    : "Couldn't refresh IMDb ratings. Showing saved scores."}
+                  {fallback ? t("fallback") : t("saved")}
                   {available && (
                     <button
                       className="text-primary ml-2 cursor-pointer hover:underline"
                       disabled={imdbQuery.isFetching}
                       onClick={() => imdbQuery.refetch()}
                     >
-                      {imdbQuery.isFetching ? "Refreshing…" : "Try again"}
+                      {imdbQuery.isFetching ? t("updating") : t("retry")}
                     </button>
                   )}
                 </p>
               )}
             <div
               role="group"
-              aria-label="Rating seasons"
+              aria-label={t("ratingSeasons")}
               className="relative flex justify-center-safe gap-2 overflow-x-auto p-1"
             >
               {seasons.map((s) => {
@@ -338,7 +342,9 @@ function EpisodeRatings({
                         : "bg-surface-elevated text-muted border-border hover:border-border-hover",
                     )}
                   >
-                    {s.season_number === 0 ? "Specials" : `S${s.season_number}`}
+                    {s.season_number === 0
+                      ? t("specials")
+                      : `S${s.season_number}`}
                     <span className="text-foreground text-base font-semibold">
                       {renderSeasonAverage(s)}
                     </span>
@@ -349,25 +355,23 @@ function EpisodeRatings({
 
             {seasonQuery.isPending || loadingImdb ? (
               <div role="status" className="skeleton my-6 h-56 rounded-lg">
-                <span className="sr-only">Loading ratings...</span>
+                <span className="sr-only">{t("loadingRatings")}</span>
               </div>
             ) : seasonQuery.isLoadingError ? (
               <div
                 role="alert"
                 className="text-muted flex h-64 items-center justify-center gap-4"
               >
-                Couldn't load ratings.
+                {t("ratingsError")}
                 <button
                   className="text-primary cursor-pointer hover:underline"
                   onClick={() => seasonQuery.refetch()}
                 >
-                  Try again
+                  {t("retry")}
                 </button>
               </div>
             ) : !episodes.length ? (
-              <p className="text-muted py-16 text-center">
-                No episodes available.
-              </p>
+              <p className="text-muted py-16 text-center">{t("noEpisodes")}</p>
             ) : (
               <div className="flex gap-3">
                 <div
@@ -395,7 +399,7 @@ function EpisodeRatings({
                   <div
                     key={season}
                     role="group"
-                    aria-label="Episode scores"
+                    aria-label={t("scores")}
                     className="relative flex justify-around gap-3 overflow-x-auto px-1 pt-6 pb-8 tabular-nums"
                   >
                     {episodes.map(renderBar)}
@@ -407,10 +411,10 @@ function EpisodeRatings({
           {inspected && !loadingImdb ? (
             <div className="bg-surface border-border text-muted mt-3 flex flex-wrap items-center gap-4 rounded-xl border px-5 py-3 text-sm">
               <span className="text-foreground font-medium">
-                Season {season} · Episode {inspected.episode_number}
+                {t("season")} {season} {t("ep")} {inspected.episode_number}
               </span>
               {isHidden(season, inspected.episode_number) ? (
-                "Rating hidden"
+                t("hidden")
               ) : inspectedScore !== undefined ? (
                 <>
                   <span className="text-foreground">
@@ -423,24 +427,29 @@ function EpisodeRatings({
                       {season === selected.season &&
                         inspected.episode_number === selected.number &&
                         votesQuery.data &&
-                        ` · ${votesQuery.data.votes.toLocaleString("en-US")} votes`}
+                        ` · ${votesQuery.data.votes.toLocaleString(i18n.language)} ${t("votes", { count: votesQuery.data.votes })}`}
                     </span>
                   ) : (
                     <span>
-                      {inspected.vote_count.toLocaleString("en-US")} votes
+                      {inspected.vote_count.toLocaleString(i18n.language)}{" "}
+                      {t("votes", { count: inspected.vote_count })}
                     </span>
                   )}
                 </>
               ) : (
-                "Not rated"
+                t("unrated")
               )}
               <span className="ml-auto">{formatDate(inspected.air_date)}</span>
-              {inspected.runtime && <span>{inspected.runtime} min</span>}
+              {inspected.runtime && (
+                <span>
+                  {inspected.runtime} {t("min")}
+                </span>
+              )}
             </div>
           ) : (
             <p className="bg-surface border-border text-muted mt-3 rounded-xl border px-5 py-3 text-sm">
-              Selected S{selected.season} E{selected.number} · Select a bar to
-              change it.
+              {t("picked")}
+              {selected.season} E{selected.number} {t("changeBar")}
             </p>
           )}
         </>

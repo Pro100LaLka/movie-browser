@@ -1,9 +1,12 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import type { SearchPerson } from "../../types/media";
 import { formatProfession } from "../../utils/format";
 import UserIcon from "../Icons/UserIcon";
 
 function PersonCard({ person }: { person: SearchPerson }) {
+  const { t } = useTranslation();
+
   const knownFor = person.known_for
     ?.map((item) => (item.media_type === "movie" ? item.title : item.name))
     .filter(Boolean)
@@ -43,7 +46,7 @@ function PersonCard({ person }: { person: SearchPerson }) {
         {knownFor && (
           <div className="mt-3">
             <p className="text-primary text-[11px] tracking-widest uppercase">
-              Known for
+              {t("knownFor")}
             </p>
             <p
               title={knownFor}

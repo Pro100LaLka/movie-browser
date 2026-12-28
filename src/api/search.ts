@@ -10,6 +10,7 @@ import type {
 const apiKey = import.meta.env.VITE_TMDB_API_KEY;
 
 export async function fetchSearchResults(
+  language: string,
   query: string,
   type: SearchType,
   page: number,
@@ -17,7 +18,7 @@ export async function fetchSearchResults(
 ): Promise<SearchResponse> {
   const params = new URLSearchParams({
     api_key: apiKey,
-    language: "en-US",
+    language,
     page: String(page),
     query: query.trim(),
   });

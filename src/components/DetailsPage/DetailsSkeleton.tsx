@@ -1,13 +1,14 @@
+import { useTranslation } from "react-i18next";
 import type { MediaType } from "../../types/media";
 
 function DetailsSkeleton({ mediaType }: { mediaType: MediaType }) {
+  const { t } = useTranslation();
+
   const isTv = mediaType === "tv";
 
   return (
     <div role="status">
-      <span className="sr-only">
-        Loading {isTv ? "TV show" : "movie"} details...
-      </span>
+      <span className="sr-only">{t(isTv ? "loadTv" : "loadMovie")}</span>
       <div aria-hidden="true">
         <div className="mt-5 flex h-5 items-center gap-2">
           <div className="skeleton h-3 w-12 rounded" />

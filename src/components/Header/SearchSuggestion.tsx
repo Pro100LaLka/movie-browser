@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import clsx from "clsx";
 import type { SearchResult } from "../../types/media";
@@ -10,6 +11,8 @@ interface SearchSuggestionProps {
 }
 
 function SearchSuggestion({ result, setFocused }: SearchSuggestionProps) {
+  const { t } = useTranslation();
+
   const isPerson = result.media_type === "person";
   const path = result.media_type === "movie" ? "movies" : result.media_type;
   const image = isPerson ? result.profile_path : result.poster_path;
@@ -48,7 +51,7 @@ function SearchSuggestion({ result, setFocused }: SearchSuggestionProps) {
         <div>
           <p className="text-foreground text-lg text-balance">{result.title}</p>
           <p className="text-muted flex gap-1.5">
-            <span>Movie</span>
+            <span>{t("movie")}</span>
             <span>&middot;</span>
             <span>{result.release_date.slice(0, 4)}</span>
           </p>
@@ -58,7 +61,7 @@ function SearchSuggestion({ result, setFocused }: SearchSuggestionProps) {
         <div>
           <p className="text-foreground text-lg text-balance">{result.name}</p>
           <p className="text-muted flex gap-1.5">
-            <span>TV show</span>
+            <span>{t("show")}</span>
             <span>&middot;</span>
             <span>{result.first_air_date.slice(0, 4)}</span>
           </p>

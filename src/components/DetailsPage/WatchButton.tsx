@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useId, useRef, useState } from "react";
 import logo from "../../assets/untitled.svg";
 import type { EpisodeSelection } from "../../types/tv";
@@ -12,6 +13,8 @@ interface WatchButtonProps {
 const storageKey = "movie-browser:skip-watch-warning";
 
 function WatchButton({ url, episode }: WatchButtonProps) {
+  const { t } = useTranslation();
+
   const id = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [remember, setRemember] = useState(false);
@@ -51,7 +54,7 @@ function WatchButton({ url, episode }: WatchButtonProps) {
         className="bg-primary hover:bg-primary-hover active:bg-primary-active outline-primary flex cursor-pointer items-center gap-2 rounded-l-lg px-5 font-semibold outline-offset-3 focus-visible:outline-2"
       >
         <PlayIcon />
-        Watch
+        {t("watch")}
         {episode && (
           <span className="text-sm opacity-75">
             S{episode.season} E{episode.number}
@@ -106,7 +109,7 @@ function WatchButton({ url, episode }: WatchButtonProps) {
             id={`${id}-title`}
             className="mt-6 text-2xl font-semibold tracking-tight"
           >
-            Continue to another site?
+            {t("external")}
           </h2>
           <p
             id={`${id}-domain`}
@@ -118,12 +121,9 @@ function WatchButton({ url, episode }: WatchButtonProps) {
             id={`${id}-info`}
             className="mt-4 text-[15px] leading-relaxed text-white/80"
           >
-            This player opens in a new tab. Untitled doesn’t operate the site or
-            control its content, ads, or privacy practices.
+            {t("warning")}
           </p>
-          <p className="text-muted mt-3 text-sm">
-            Avoid unexpected downloads and requests for personal information.
-          </p>
+          <p className="text-muted mt-3 text-sm">{t("safety")}</p>
           <label className="mx-auto mt-6 flex w-fit cursor-pointer items-center gap-2.5 text-sm">
             <input
               type="checkbox"
@@ -131,24 +131,24 @@ function WatchButton({ url, episode }: WatchButtonProps) {
               onChange={(event) => setRemember(event.target.checked)}
               className="accent-primary size-4 cursor-pointer"
             />
-            Don’t ask again in this browser
+            {t("dontAsk")}
           </label>
           <div className="mt-5 grid grid-cols-2 gap-3">
             <button
               onClick={() => dialogRef.current?.close()}
               className="border-border-hover hover:bg-surface-hover outline-primary h-12 cursor-pointer rounded-lg border font-semibold outline-offset-2 focus-visible:outline-2"
             >
-              Go back
+              {t("back")}
             </button>
             <button
               onClick={handleContinue}
               className="bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-active outline-primary flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg font-semibold outline-offset-2 focus-visible:outline-2"
             >
-              Continue <RedirectIcon />
+              {t("continue")} <RedirectIcon />
             </button>
           </div>
           <button
-            aria-label="Close"
+            aria-label={t("close")}
             onClick={() => dialogRef.current?.close()}
             className="text-muted hover:text-foreground hover:bg-surface-hover outline-primary absolute top-3 right-3 grid size-8 cursor-pointer place-items-center rounded-lg text-xl focus-visible:outline-2"
           >

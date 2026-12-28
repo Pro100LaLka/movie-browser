@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { MediaSummary } from "../../types/media";
 import MediaCard from "../Shared/MediaCard";
 import HorizontalScroller from "../Shared/HorizontalScroller";
@@ -9,9 +10,11 @@ interface SimilarListProps {
 }
 
 function SimilarList({ mediaList, isPending }: SimilarListProps) {
+  const { t } = useTranslation();
+
   return (
     <>
-      <h2 className="text-foreground text-4xl font-medium">More like this</h2>
+      <h2 className="text-foreground text-4xl font-medium">{t("similar")}</h2>
       {isPending ? (
         <SimilarSkeleton />
       ) : (

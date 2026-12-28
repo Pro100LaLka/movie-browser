@@ -1,3 +1,5 @@
+import i18n from "../i18n";
+
 const professions: Record<string, string> = {
   Acting: "Actor",
   Directing: "Director",
@@ -7,13 +9,14 @@ const professions: Record<string, string> = {
 };
 
 export function formatProfession(department: string) {
-  return professions[department] || department || "Person";
+  const job = professions[department] || department || "Person";
+  return i18n.t("job." + job, { defaultValue: job });
 }
 
 export function formatDate(date: string | null) {
   if (!date) return "—";
 
-  return new Date(date).toLocaleDateString("en-US", {
+  return new Date(date).toLocaleDateString(i18n.language, {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -28,5 +31,6 @@ export function formatRating(vote_average: number) {
 export function formatMovieLength(runtime: number) {
   const minutes = runtime % 60;
   const hours = (runtime - minutes) / 60;
-  return hours === 0 ? `${minutes} min` : `${hours}h ${minutes}m`;
+  const mins = minutes + i18n.t("minute");
+  return hours === 0 ? mins : hours + i18n.t("hour") + " " + mins;
 }
