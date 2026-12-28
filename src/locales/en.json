@@ -213,6 +213,7 @@
   "revenue": "Revenue",
   "multiple": "× budget",
   "hits": "Biggest Hits of {{year}}",
+  "seeAll": "See all",
   "scrollLeft": "Scroll left in {{title}}",
   "scrollRight": "Scroll right in {{title}}",
   "enlarge": "Enlarge {{title}} poster",

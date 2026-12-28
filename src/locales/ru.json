@@ -213,6 +213,7 @@
   "revenue": "Сборы",
   "multiple": "× бюджета",
   "hits": "Главные хиты {{year}} года",
+  "seeAll": "Смотреть все",
   "scrollLeft": "Прокрутить влево: {{title}}",
   "scrollRight": "Прокрутить вправо: {{title}}",
   "enlarge": "Увеличить постер «{{title}}»",

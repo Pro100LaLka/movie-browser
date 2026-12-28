@@ -43,6 +43,7 @@ function DiscoverPage() {
         />
         <DiscoverRow
           id="votes"
+          category="most-voted"
           today={today}
           title={t("mostVoted")}
           hint={t("both")}
@@ -59,6 +60,7 @@ function DiscoverPage() {
         />
         <DiscoverRow
           id="theaters"
+          category="in-theaters"
           today={today}
           title={t("theaters")}
           hint={t("recent")}
@@ -68,6 +70,7 @@ function DiscoverPage() {
         />
         <DiscoverRow
           id="air"
+          category="new-episodes"
           today={today}
           title={t("newEpisodes")}
           hint={t("week")}
@@ -76,6 +79,7 @@ function DiscoverPage() {
         />
         <DiscoverRow
           id="soon"
+          category="coming-soon"
           today={today}
           title={t("soon")}
           hint={t("quarter")}
@@ -85,6 +89,7 @@ function DiscoverPage() {
         />
         <DiscoverRow
           id="rated"
+          category="highest-rated"
           today={today}
           title={t("highest")}
           hint={t("threshold")}
@@ -92,6 +97,7 @@ function DiscoverPage() {
         />
         <DiscoverRow
           id="world"
+          category="international"
           today={today}
           title={t("international")}
           hint={t("nonEnglish")}
@@ -100,6 +106,7 @@ function DiscoverPage() {
         />
         <DiscoverRow
           id="year"
+          category="biggest-hits"
           today={today}
           title={t("hits", { year })}
           hint={t("yearHint")}
@@ -109,6 +116,7 @@ function DiscoverPage() {
         />
         <DiscoverRow
           id="gems"
+          category="hidden-gems"
           today={today}
           title={t("gems")}
           hint={t("gemsHint")}

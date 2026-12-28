@@ -10,6 +10,7 @@ import MediaCard from "../Shared/MediaCard";
 
 interface DiscoverRowProps {
   id: string;
+  category?: string;
   today: string;
   title: string;
   hint: string;
@@ -21,6 +22,7 @@ interface DiscoverRowProps {
 
 function DiscoverRow({
   id,
+  category,
   today,
   title,
   hint,
@@ -89,9 +91,22 @@ function DiscoverRow({
             {hint}
           </span>
         </div>
+        {category && (
+          <Link
+            to={"/discover/" + category}
+            aria-label={t("seeAll") + " · " + title}
+            className="bg-surface hover:bg-primary hover:text-on-primary focus-visible:outline-primary flex shrink-0 items-center gap-2 rounded-xl border border-white/10 px-4 py-2 text-sm font-medium outline-offset-4 transition-colors"
+          >
+            {t("seeAll")}
+            <ArrowIcon direction="right" />
+          </Link>
+        )}
+      </div>
+      <div className="discover-track relative">
         {!!data?.length && (
-          <div className="bg-surface *:enabled:hover:bg-primary *:enabled:hover:text-on-primary flex shrink-0 divide-x divide-white/10 overflow-hidden rounded-xl border border-white/10 *:grid *:h-9 *:w-12 *:cursor-pointer *:place-items-center *:-outline-offset-2 *:disabled:cursor-default *:disabled:opacity-30">
+          <>
             <button
+              className="discover-arrow -left-6"
               aria-label={t("scrollLeft", { title })}
               disabled={atStart}
               onClick={() => scroll(-1)}
@@ -99,83 +114,84 @@ function DiscoverRow({
               <ArrowIcon direction="left" />
             </button>
             <button
+              className="discover-arrow -right-6"
               aria-label={t("scrollRight", { title })}
               disabled={atEnd}
               onClick={() => scroll(1)}
             >
               <ArrowIcon direction="right" />
             </button>
-          </div>
+          </>
         )}
-      </div>
-      <div
-        ref={rail}
-        onScroll={updateArrows}
-        data-layout={layout}
-        aria-busy={isPending}
-        className="discover-row -mx-1 grid snap-x snap-mandatory scroll-px-1 [scrollbar-width:none] grid-flow-col gap-6 overflow-x-auto p-1 motion-safe:scroll-smooth"
-      >
-        {isPending &&
-          Array.from({ length: 7 }, (_, i) => (
-            <div
-              key={i}
-              className={clsx("pb-14", layout === "ranked" && "pl-[24%]")}
-            >
+        <div
+          ref={rail}
+          onScroll={updateArrows}
+          data-layout={layout}
+          aria-busy={isPending}
+          className="discover-row -mx-1 grid snap-x snap-mandatory scroll-px-1 [scrollbar-width:none] grid-flow-col gap-6 overflow-x-auto p-1 motion-safe:scroll-smooth"
+        >
+          {isPending &&
+            Array.from({ length: 7 }, (_, i) => (
               <div
-                className={clsx(
-                  "skeleton rounded-lg",
-                  layout === "landscape"
-                    ? "aspect-video"
-                    : layout === "people"
-                      ? "aspect-square rounded-full"
-                      : "aspect-2/3",
-                )}
-              />
-            </div>
-          ))}
-        {data?.map((item, i) => {
-          if ("profile_path" in item)
-            return (
-              <Link
-                key={item.id}
-                to={"/person/" + item.id}
-                className="hover:bg-surface hover:text-primary snap-start rounded-xl p-2 text-center transition-colors"
+                key={i}
+                className={clsx("pb-14", layout === "ranked" && "pl-[24%]")}
               >
-                <div className="bg-surface-elevated aspect-square overflow-hidden rounded-full">
-                  {item.profile_path && (
-                    <img
-                      loading="lazy"
-                      className="size-full object-cover object-[50%_30%]"
-                      src={`https://image.tmdb.org/t/p/w185${item.profile_path}`}
-                      alt=""
-                    />
+                <div
+                  className={clsx(
+                    "skeleton rounded-lg",
+                    layout === "landscape"
+                      ? "aspect-video"
+                      : layout === "people"
+                        ? "aspect-square rounded-full"
+                        : "aspect-2/3",
                   )}
-                </div>
-                <h3 className="mt-3 truncate font-semibold">{item.name}</h3>
-                <p className="text-muted text-sm">
-                  {formatProfession(item.known_for_department)}
-                </p>
-              </Link>
+                />
+              </div>
+            ))}
+          {data?.map((item, i) => {
+            if ("profile_path" in item)
+              return (
+                <Link
+                  key={item.id}
+                  to={"/person/" + item.id}
+                  className="hover:bg-surface hover:text-primary snap-start rounded-xl p-2 text-center transition-colors"
+                >
+                  <div className="bg-surface-elevated aspect-square overflow-hidden rounded-full">
+                    {item.profile_path && (
+                      <img
+                        loading="lazy"
+                        className="size-full object-cover object-[50%_30%]"
+                        src={`https://image.tmdb.org/t/p/w185${item.profile_path}`}
+                        alt=""
+                      />
+                    )}
+                  </div>
+                  <h3 className="mt-3 truncate font-semibold">{item.name}</h3>
+                  <p className="text-muted text-sm">
+                    {formatProfession(item.known_for_department)}
+                  </p>
+                </Link>
+              );
+            return (
+              <div
+                key={("title" in item ? "movie" : "tv") + item.id}
+                className={clsx(
+                  "relative min-w-0 snap-start",
+                  layout === "ranked" && "pl-[24%]",
+                )}
+              >
+                {layout === "ranked" && (
+                  <span className="discover-rank">{i + 1}</span>
+                )}
+                <MediaCard
+                  media={item}
+                  landscape={layout === "landscape"}
+                  caption={caption}
+                />
+              </div>
             );
-          return (
-            <div
-              key={("title" in item ? "movie" : "tv") + item.id}
-              className={clsx(
-                "relative min-w-0 snap-start",
-                layout === "ranked" && "pl-[24%]",
-              )}
-            >
-              {layout === "ranked" && (
-                <span className="discover-rank">{i + 1}</span>
-              )}
-              <MediaCard
-                media={item}
-                landscape={layout === "landscape"}
-                caption={caption}
-              />
-            </div>
-          );
-        })}
+          })}
+        </div>
       </div>
       {!isPending && !data?.length && (
         <div className="text-muted bg-surface flex items-center justify-center gap-4 rounded-lg py-10">

@@ -71,6 +71,48 @@
   }
 }
 
+.discover-arrow {
+  position: absolute;
+  z-index: 2;
+  top: calc(50% - 28px);
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #ffffff40;
+  border-radius: 50%;
+  background: #101114df;
+  box-shadow: 0 3px 14px #0006;
+  font-size: 20px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .discover-arrow {
+    transition: opacity 160ms, background-color 160ms, color 160ms;
+  }
+}
+
+@media (any-hover: hover) {
+  .discover-track:hover .discover-arrow:enabled {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .discover-arrow:hover {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+}
+
+.discover-track:has(:focus-visible) .discover-arrow:enabled {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 .discover-row {
   --count: 6;
   grid-auto-columns: calc((100% + 24px) / var(--count) - 24px);
