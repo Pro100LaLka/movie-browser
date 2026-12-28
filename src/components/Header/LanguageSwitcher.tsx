@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ArrowIcon from "../Icons/ArrowIcon";
 import CheckIcon from "../Icons/CheckIcon";
+import GlobeIcon from "../Icons/GlobeIcon";
 
 const languages = [
   { locale: "en-US", code: "EN", name: "English" },
@@ -56,18 +57,7 @@ function LanguageSwitcher() {
         onClick={() => setOpen(!open)}
         className="group focus-visible:outline-primary hover:bg-surface-elevated aria-expanded:bg-surface-elevated flex h-10.5 cursor-pointer items-center gap-2.5 rounded-[10px] border border-white/20 bg-[#15171c]/85 px-3 text-sm font-semibold outline-offset-2 backdrop-blur-lg transition-colors hover:border-white/40 aria-expanded:border-white/40"
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.9"
-          className="group-hover:text-primary group-aria-expanded:text-primary size-[19px] transition-colors"
-        >
-          <circle cx="12" cy="12" r="9.5" />
-          <ellipse cx="12" cy="12" rx="4.25" ry="9.5" />
-          <path d="M3 9h18M3 15h18" />
-        </svg>
+        <GlobeIcon className="group-hover:text-primary group-aria-expanded:text-primary size-[19px] transition-colors" />
         {current?.code}
         <span className="text-xs text-white/80 transition-transform group-aria-expanded:rotate-180">
           <ArrowIcon direction="down" />

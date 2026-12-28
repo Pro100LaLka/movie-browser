@@ -9,7 +9,7 @@ import {
 import type { MediaFilters, MediaType } from "../../types/media";
 import YearPicker from "./YearPicker";
 import RangeField from "./RangeField";
-import SelectField from "./SelectField";
+import FilterDropdown from "./FilterDropdown";
 
 interface FilterPanelProps {
   mediaType: MediaType;
@@ -62,32 +62,26 @@ function FilterPanel({
               />
             </div>
           </div>
-          <select
+          <FilterDropdown
             id="decade"
-            aria-label={t("decades")}
-            className="bg-background text-foreground border-border hover:border-border-hover focus-visible:outline-primary h-10.5 w-40 cursor-pointer rounded-lg border px-3 text-sm focus-visible:outline-2"
+            label={t("decades")}
             value={customRange ? "custom" : String(decade?.from ?? "")}
-            onChange={(event) => {
+            options={[
+              { value: "", label: t("allYears") },
+              ...DECADES.slice()
+                .reverse()
+                .map(({ from }) => ({
+                  value: String(from),
+                  label: t("decade", { year: from }),
+                })),
+            ]}
+            onChange={(value) => {
               const selected = DECADES.find(
-                ({ from }) => from === Number(event.target.value),
+                ({ from }) => from === Number(value),
               );
               onYearsChange(selected?.from ?? 0, selected?.to ?? 0);
             }}
-          >
-            {customRange && (
-              <option value="custom" hidden>
-                {t("decades")}
-              </option>
-            )}
-            <option value="">{t("allYears")}</option>
-            {DECADES.slice()
-              .reverse()
-              .map(({ from }) => (
-                <option key={from} value={from}>
-                  {t("decade", { year: from })}
-                </option>
-              ))}
-          </select>
+          />
         </div>
 
         <RangeField
@@ -109,21 +103,19 @@ function FilterPanel({
           onCommit={(v) => onChange("rating_min", v)}
         />
 
-        <SelectField
+        <FilterDropdown
           id="lang"
           label={t("language")}
           value={filters.lang}
-          onChange={(v) => onChange("lang", v)}
-        >
-          <option value="" className="bg-surface">
-            {t("anyLanguage")}
-          </option>
-          {LANGUAGES.map((l) => (
-            <option key={l.code} value={l.code} className="bg-surface">
-              {languages.of(l.code)}
-            </option>
-          ))}
-        </SelectField>
+          options={[
+            { value: "", label: t("anyLanguage") },
+            ...LANGUAGES.map(({ code, name }) => ({
+              value: code,
+              label: languages.of(code) ?? name,
+            })),
+          ]}
+          onChange={(value) => onChange("lang", value)}
+        />
 
         <button
           type="button"
