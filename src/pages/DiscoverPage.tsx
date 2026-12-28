@@ -11,7 +11,7 @@ function DiscoverPage() {
 
   const now = new Date();
   const today = now.toLocaleDateString("sv-SE");
-  const year = now.getMonth() < 2 ? now.getFullYear() - 1 : now.getFullYear();
+  const year = discover.discoverYear(today);
   const region = t("theaterRegion");
   const movies = useQuery({
     queryKey: ["discover", "movies", today, language],
@@ -48,7 +48,6 @@ function DiscoverPage() {
           title={t("mostVoted")}
           hint={t("both")}
           caption="votes"
-          load={discover.fetchMostVoted}
         />
         <DiscoverRow
           id="people"
@@ -66,7 +65,6 @@ function DiscoverPage() {
           hint={t("recent")}
           tooltip={region}
           layout="landscape"
-          load={(locale) => discover.fetchInTheaters(locale, today)}
         />
         <DiscoverRow
           id="air"
@@ -75,7 +73,6 @@ function DiscoverPage() {
           title={t("newEpisodes")}
           hint={t("week")}
           layout="landscape"
-          load={(locale) => discover.fetchAiringShows(locale, today)}
         />
         <DiscoverRow
           id="soon"
@@ -85,7 +82,6 @@ function DiscoverPage() {
           hint={t("quarter")}
           tooltip={region}
           caption="release"
-          load={(locale) => discover.fetchComingSoon(locale, today)}
         />
         <DiscoverRow
           id="rated"
@@ -93,7 +89,6 @@ function DiscoverPage() {
           today={today}
           title={t("highest")}
           hint={t("threshold")}
-          load={discover.fetchHighestRated}
         />
         <DiscoverRow
           id="world"
@@ -102,7 +97,6 @@ function DiscoverPage() {
           title={t("international")}
           hint={t("nonEnglish")}
           layout="landscape"
-          load={discover.fetchInternationalHits}
         />
         <DiscoverRow
           id="year"
@@ -112,7 +106,6 @@ function DiscoverPage() {
           hint={t("yearHint")}
           layout="landscape"
           caption="votes"
-          load={(locale) => discover.fetchBiggestHits(locale, year, today)}
         />
         <DiscoverRow
           id="gems"
@@ -120,7 +113,6 @@ function DiscoverPage() {
           today={today}
           title={t("gems")}
           hint={t("gemsHint")}
-          load={(locale) => discover.fetchHiddenGems(locale, year)}
         />
       </div>
     </div>

@@ -3,22 +3,28 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import clsx from "clsx";
-import type { DiscoverItem } from "../../api/discover";
+import {
+  defaultOptions,
+  fetchRowPage,
+  type Category,
+  type DiscoverItem,
+} from "../../api/discover";
 import { formatProfession } from "../../utils/format";
 import ArrowIcon from "../Icons/ArrowIcon";
 import MediaCard from "../Shared/MediaCard";
 
-interface DiscoverRowProps {
+type DiscoverRowProps = {
   id: string;
-  category?: string;
   today: string;
   title: string;
   hint: string;
   tooltip?: string;
   layout?: "ranked" | "portrait" | "landscape" | "people";
   caption?: "votes" | "release";
-  load: (language: string) => Promise<DiscoverItem[]>;
-}
+} & (
+  | { category: Category; load?: never }
+  | { category?: never; load: (language: string) => Promise<DiscoverItem[]> }
+);
 
 function DiscoverRow({
   id,
@@ -39,8 +45,14 @@ function DiscoverRow({
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(true);
   const { data, isLoadingError, isPending, refetch } = useQuery({
-    queryKey: ["discover", id, today, language],
-    queryFn: () => load(language),
+    queryKey: category
+      ? ["preview", language, defaultOptions(category, today)]
+      : ["discover", id, today, language],
+    queryFn: async () =>
+      category
+        ? fetchRowPage(language, defaultOptions(category, today))
+        : load(language),
+    select: (page) => (Array.isArray(page) ? page : page.results),
     enabled,
     networkMode: "always",
     staleTime: 60 * 60 * 1000,

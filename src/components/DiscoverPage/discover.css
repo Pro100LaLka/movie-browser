@@ -92,7 +92,10 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .discover-arrow {
-    transition: opacity 160ms, background-color 160ms, color 160ms;
+    transition:
+      opacity 160ms,
+      background-color 160ms,
+      color 160ms;
   }
 }
 
@@ -180,4 +183,28 @@
   .discover-row[data-layout="landscape"] {
     --count: 1;
   }
+}
+
+.discover-panorama {
+  background: #222630;
+  text-shadow: 0 2px 14px #000b;
+}
+
+.discover-panorama img + img {
+  margin-left: -15%;
+  mask-image: linear-gradient(90deg, transparent, black 34%);
+}
+
+.discover-panorama img:nth-child(2):last-child {
+  mask-image: linear-gradient(90deg, transparent, black 26%);
+}
+
+.discover-panorama::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(0deg, #101114, #10111460 67%, #10111470),
+    linear-gradient(90deg, #10111422, #101114b0 45% 55%, #10111422);
 }

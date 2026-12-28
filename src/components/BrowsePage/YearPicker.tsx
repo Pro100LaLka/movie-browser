@@ -4,7 +4,7 @@ import { CURRENT_YEAR, FIRST_YEAR } from "../../constants/media";
 import ArrowIcon from "../Icons/ArrowIcon";
 
 interface YearPickerProps {
-  label: "From" | "To";
+  label: "From" | "To" | "Year";
   value: number;
   otherYear: number;
   onChange: (year: number) => void;
@@ -15,7 +15,12 @@ const PAGE_SIZE = 20;
 function YearPicker({ label, value, otherYear, onChange }: YearPickerProps) {
   const { t } = useTranslation();
 
-  const yearLabel = label === "From" ? t("fromYear") : t("toYear");
+  const yearLabel =
+    label === "Year"
+      ? t("chooseYear")
+      : label === "From"
+        ? t("fromYear")
+        : t("toYear");
   const [isOpen, setIsOpen] = useState(false);
   const [page, setPage] = useState(0);
   const pickerRef = useRef<HTMLDivElement>(null);
@@ -85,7 +90,9 @@ function YearPicker({ label, value, otherYear, onChange }: YearPickerProps) {
         <ArrowIcon direction={isOpen ? "up" : "down"} />
       </button>
       {isOpen && (
-        <div className="bg-surface-elevated border-border absolute top-full left-0 z-20 mt-1.5 w-88 rounded-xl border p-3 shadow-xl">
+        <div
+          className={`bg-surface-elevated border-border absolute top-full z-20 mt-1.5 w-88 max-w-[94vw] rounded-xl border p-3 shadow-xl ${label === "Year" ? "left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0" : "left-0"}`}
+        >
           <div className="mb-2 flex items-center justify-between">
             <button
               type="button"
@@ -97,8 +104,12 @@ function YearPicker({ label, value, otherYear, onChange }: YearPickerProps) {
               <ArrowIcon direction="left" />
             </button>
             <span className="font-medium" aria-live="polite">
-              {label === "From" ? t("from") : t("to")} · {firstYear} –{" "}
-              {lastYear}
+              {label === "Year"
+                ? t("chooseYear")
+                : label === "From"
+                  ? t("from")
+                  : t("to")}{" "}
+              · {firstYear} – {lastYear}
             </span>
             <button
               type="button"
@@ -127,14 +138,16 @@ function YearPicker({ label, value, otherYear, onChange }: YearPickerProps) {
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={() => selectYear(0)}
-            aria-pressed={value === 0}
-            className="text-primary bg-surface hover:bg-surface-hover mt-2 w-full cursor-pointer rounded-lg py-2"
-          >
-            {t("anyYear")}
-          </button>
+          {label !== "Year" && (
+            <button
+              type="button"
+              onClick={() => selectYear(0)}
+              aria-pressed={value === 0}
+              className="text-primary bg-surface hover:bg-surface-hover mt-2 w-full cursor-pointer rounded-lg py-2"
+            >
+              {t("anyYear")}
+            </button>
+          )}
         </div>
       )}
     </div>

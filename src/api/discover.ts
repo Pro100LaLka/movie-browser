@@ -1,3 +1,4 @@
+import { TMDB_MAX_PAGE } from "../constants/media";
 import { HttpError } from "./HttpError";
 import type {
   MediaResponse,
@@ -45,14 +46,6 @@ export async function fetchPopularPeople(language: string) {
   return data.results;
 }
 
-async function twoPages(language: string, type: MediaType, filters: Filters) {
-  const path = "discover/" + type;
-  const first = await fetchPage<MediaSummary>(language, path, filters);
-  if (first.total_pages < 2) return first.results;
-  const second = await fetchPage<MediaSummary>(language, path, filters, 2);
-  return [...first.results, ...second.results];
-}
-
 function alternate(movies: MediaSummary[], shows: MediaSummary[]) {
   const items: MediaSummary[] = [];
   for (let i = 0; i < Math.max(movies.length, shows.length); i++) {
@@ -64,78 +57,11 @@ function alternate(movies: MediaSummary[], shows: MediaSummary[]) {
   return items;
 }
 
-async function mixed(
-  language: string,
-  movieFilters: Filters,
-  tvFilters = movieFilters,
-) {
-  const [movies, shows] = await Promise.all([
-    fetchPage<MediaSummary>(language, "discover/movie", movieFilters),
-    fetchPage<MediaSummary>(language, "discover/tv", tvFilters),
-  ]);
-  return alternate(movies.results, shows.results);
-}
-
-const mostVotes = { sort_by: "vote_count.desc" };
-const bestRating = { sort_by: "vote_average.desc" };
-
-export function fetchMostVoted(language: string) {
-  return mixed(language, mostVotes);
-}
-
 export async function fetchMostVotedByType(language: string, type: MediaType) {
-  const page = await fetchPage<MediaSummary>(
-    language,
-    "discover/" + type,
-    mostVotes,
-  );
+  const page = await fetchPage<MediaSummary>(language, "discover/" + type, {
+    sort_by: "vote_count.desc",
+  });
   return page.results;
-}
-
-export function fetchHighestRated(language: string) {
-  return mixed(
-    language,
-    { ...bestRating, "vote_count.gte": "5000" },
-    { ...bestRating, "vote_count.gte": "2000" },
-  );
-}
-
-export function fetchHiddenGems(language: string, year: number) {
-  const cutoff = `${year - 1}-12-31`;
-  return mixed(
-    language,
-    {
-      ...bestRating,
-      "vote_count.gte": "500",
-      "vote_count.lte": "4999",
-      "primary_release_date.lte": cutoff,
-    },
-    {
-      ...bestRating,
-      "vote_count.gte": "250",
-      "vote_count.lte": "1999",
-      "first_air_date.lte": cutoff,
-    },
-  );
-}
-
-export function fetchBiggestHits(
-  language: string,
-  year: number,
-  today: string,
-) {
-  const from = `${year}-01-01`;
-  const end = `${year}-12-31`;
-  const to = today < end ? today : end;
-  return mixed(
-    language,
-    {
-      ...mostVotes,
-      "primary_release_date.gte": from,
-      "primary_release_date.lte": to,
-    },
-    { ...mostVotes, "first_air_date.gte": from, "first_air_date.lte": to },
-  );
 }
 
 function offsetDate(today: string, days: number) {
@@ -147,61 +73,216 @@ function offsetDate(today: string, days: number) {
 // TMDB release types 2 and 3 cover limited and wide theatrical releases.
 const theatrical = { region: "US", with_release_type: "2|3" };
 
-export function fetchInTheaters(language: string, today: string) {
-  const from = offsetDate(today, -41);
-  return twoPages(language, "movie", {
-    ...theatrical,
-    ...mostVotes,
-    "release_date.gte": from,
-    "release_date.lte": today,
-    "primary_release_date.gte": from,
-    "primary_release_date.lte": today,
-  });
+export const minimumVotes = {
+  relaxed: { movie: 1000, tv: 500 },
+  standard: { movie: 5000, tv: 2000 },
+  strict: { movie: 10000, tv: 5000 },
+  veryStrict: { movie: 20000, tv: 10000 },
+};
+
+export const categories = {
+  "most-voted": { title: "mostVoted", sorts: ["most voted"] },
+  "highest-rated": { title: "highest", sorts: ["highest rated"] },
+  "in-theaters": {
+    title: "theaters",
+    sorts: ["most voted", "popular", "newest first"],
+  },
+  "new-episodes": {
+    title: "newEpisodes",
+    sorts: ["most voted", "popular", "highest rated"],
+  },
+  "coming-soon": { title: "soon", sorts: ["popular", "soonest"] },
+  international: {
+    title: "international",
+    sorts: ["most voted", "highest rated", "popular"],
+  },
+  "biggest-hits": {
+    title: "hits",
+    sorts: ["most voted", "highest rated", "popular"],
+  },
+  "hidden-gems": {
+    title: "gems",
+    sorts: ["highest rated", "most voted", "newest first", "oldest first"],
+  },
+};
+
+export type Category = keyof typeof categories;
+
+export function categoryType(category: Category) {
+  if (category === "new-episodes") return "tv";
+  if (category === "in-theaters" || category === "coming-soon") return "movie";
+  return "all";
 }
 
-export function fetchComingSoon(language: string, today: string) {
-  const tomorrow = offsetDate(today, 1);
-  return twoPages(language, "movie", {
-    ...theatrical,
-    sort_by: "popularity.desc",
-    "release_date.gte": tomorrow,
-    "release_date.lte": offsetDate(today, 90),
-    "primary_release_date.gte": tomorrow,
-  });
+export function discoverYear(today: string) {
+  const year = Number(today.slice(0, 4));
+  return Number(today.slice(5, 7)) < 3 ? year - 1 : year;
 }
 
-export function fetchAiringShows(language: string, today: string) {
-  return twoPages(language, "tv", {
-    ...mostVotes,
-    "air_date.gte": today,
-    "air_date.lte": offsetDate(today, 6),
-  });
+export interface RowOptions {
+  category: Category;
+  today: string;
+  type: MediaType | "all";
+  sort: string;
+  level: keyof typeof minimumVotes;
+  year: number;
+  decade: number;
+  originalLanguage: string;
+  days: number;
 }
 
-// Discover has no "exclude English" filter. Bound the number of pages per type.
-async function international(language: string, type: MediaType) {
-  const results: MediaSummary[] = [];
-  for (let page = 1; page <= 12; page++) {
+export function defaultOptions(category: Category, today: string): RowOptions {
+  return {
+    category,
+    today,
+    type: categoryType(category),
+    sort: categories[category].sorts[0] ?? "most voted",
+    level: "standard",
+    year: discoverYear(today),
+    decade: 0,
+    originalLanguage: "",
+    days: category === "in-theaters" ? 42 : category === "coming-soon" ? 90 : 7,
+  };
+}
+
+function rowFilters(type: MediaType, options: RowOptions) {
+  const { category, today, year, sort, level, days, decade, originalLanguage } =
+    options;
+  const movie = type === "movie";
+  const date = movie ? "primary_release_date" : "first_air_date";
+  const filters: Filters = { sort_by: "vote_count.desc" };
+  if (sort === "popular") filters.sort_by = "popularity.desc";
+  if (sort === "highest rated") {
+    filters.sort_by = "vote_average.desc";
+    filters["vote_count.gte"] = String(minimumVotes.relaxed[type]);
+  }
+  if (sort === "newest first") filters.sort_by = date + ".desc";
+  if (sort === "oldest first") filters.sort_by = date + ".asc";
+  if (sort === "soonest") filters.sort_by = "primary_release_date.asc";
+
+  if (decade) {
+    filters[date + ".gte"] = decade + "-01-01";
+    filters[date + ".lte"] = decade + 9 + "-12-31";
+  }
+  switch (category) {
+    case "highest-rated":
+      filters["vote_count.gte"] = String(minimumVotes[level][type]);
+      break;
+    case "hidden-gems": {
+      const cutoff = discoverYear(today) - 1 + "-12-31";
+      filters["vote_count.gte"] = movie ? "500" : "250";
+      filters["vote_count.lte"] = String(minimumVotes.standard[type] - 1);
+      if (!decade || decade + 9 + "-12-31" > cutoff)
+        filters[date + ".lte"] = cutoff;
+      break;
+    }
+    case "biggest-hits":
+      filters[date + ".gte"] = year + "-01-01";
+      filters[date + ".lte"] =
+        year + "-12-31" < today ? year + "-12-31" : today;
+      break;
+    case "in-theaters": {
+      const from = offsetDate(today, 1 - days);
+      return {
+        ...filters,
+        ...theatrical,
+        "release_date.gte": from,
+        "release_date.lte": today,
+        "primary_release_date.gte": from,
+        "primary_release_date.lte": today,
+      };
+    }
+    case "coming-soon": {
+      const tomorrow = offsetDate(today, 1);
+      return {
+        ...filters,
+        ...theatrical,
+        "release_date.gte": tomorrow,
+        "release_date.lte": offsetDate(today, days),
+        "primary_release_date.gte": tomorrow,
+      };
+    }
+    case "new-episodes":
+      filters["air_date.gte"] = today;
+      filters["air_date.lte"] = offsetDate(today, days - 1);
+      break;
+    case "international":
+      if (originalLanguage) filters.with_original_language = originalLanguage;
+      break;
+  }
+  return filters;
+}
+
+interface Cursor {
+  page: number;
+  remaining: MediaSummary[];
+}
+
+export function firstPages(options: RowOptions) {
+  return {
+    movie:
+      options.type === "tv"
+        ? null
+        : { page: 1, remaining: [] as MediaSummary[] },
+    tv:
+      options.type === "movie"
+        ? null
+        : { page: 1, remaining: [] as MediaSummary[] },
+  };
+}
+
+async function fetchBatch(
+  language: string,
+  type: MediaType,
+  options: RowOptions,
+  cursor: Cursor | null,
+) {
+  if (!cursor) return { results: [], next: null };
+  const filters = rowFilters(type, options);
+  const international =
+    options.category === "international" && !options.originalLanguage;
+  const count = options.type === "all" ? 20 : 40;
+  const results = [...cursor.remaining];
+  let page = cursor.page;
+  // TMDB can't exclude English. Keep extra matches for the next batch.
+  while (page && results.length < count && page < cursor.page + 12) {
     const data = await fetchPage<MediaSummary>(
       language,
       "discover/" + type,
-      mostVotes,
+      filters,
       page,
     );
-    results.push(
-      ...data.results.filter(
-        (item) => item.original_language && item.original_language !== "en",
-      ),
-    );
-    if (results.length >= 20 || page >= data.total_pages) break;
+    const matches = international
+      ? data.results.filter(
+          (item) => item.original_language && item.original_language !== "en",
+        )
+      : data.results;
+    results.push(...matches);
+    page = page < Math.min(data.total_pages, TMDB_MAX_PAGE) ? page + 1 : 0;
   }
-  return results.slice(0, 20);
+  const remaining = results.splice(count);
+  return {
+    results,
+    next: page || remaining.length ? { page, remaining } : null,
+  };
 }
 
-export async function fetchInternationalHits(language: string) {
+export async function fetchRowPage(
+  language: string,
+  options: RowOptions,
+  cursors = firstPages(options),
+) {
   const [movies, shows] = await Promise.all([
-    international(language, "movie"),
-    international(language, "tv"),
+    fetchBatch(language, "movie", options, cursors.movie),
+    fetchBatch(language, "tv", options, cursors.tv),
   ]);
-  return alternate(movies, shows);
+  return {
+    results: alternate(movies.results, shows.results),
+    next:
+      movies.next || shows.next
+        ? { movie: movies.next, tv: shows.next }
+        : undefined,
+  };
 }
+
+export type RowPage = Awaited<ReturnType<typeof fetchRowPage>>;
