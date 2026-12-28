@@ -83,6 +83,15 @@ export function fetchMostVoted(language: string) {
   return mixed(language, mostVotes);
 }
 
+export async function fetchMostVotedByType(language: string, type: MediaType) {
+  const page = await fetchPage<MediaSummary>(
+    language,
+    "discover/" + type,
+    mostVotes,
+  );
+  return page.results;
+}
+
 export function fetchHighestRated(language: string) {
   return mixed(
     language,

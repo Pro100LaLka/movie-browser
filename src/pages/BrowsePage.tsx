@@ -15,6 +15,7 @@ import MediaListSkeleton from "../components/Shared/MediaListSkeleton";
 import MediaList from "../components/Shared/MediaList";
 import LoadMore from "../components/Shared/LoadMore";
 import FilterPanel from "../components/BrowsePage/FilterPanel";
+import PosterBackground from "../components/BrowsePage/PosterBackground";
 import useMediaFilters from "../hooks/useMediaFilters";
 import ActiveFilters from "../components/BrowsePage/ActiveFilters";
 import useMediaQuery from "../hooks/useMediaQuery";
@@ -154,10 +155,13 @@ function BrowsePage({ mediaType }: BrowsePageProps) {
 
   return (
     <>
-      <div className="mt-6 flex flex-wrap justify-between gap-4">
+      <div className="relative -mx-15 flex flex-wrap items-center justify-between gap-4 px-15 pt-18 pb-2">
+        <PosterBackground mediaType={mediaType} />
         <div className="flex flex-col gap-2">
-          <h1 className="text-foreground text-5xl">{title}</h1>
-          <p className="text-muted">
+          <h1 className="text-foreground text-[clamp(2.25rem,4vw,3.25rem)] leading-tight font-semibold tracking-tight">
+            {title}
+          </h1>
+          <p className="text-foreground/85">
             {totalResults === undefined
               ? "—"
               : totalResults.toLocaleString(i18n.language)}{" "}
@@ -166,8 +170,8 @@ function BrowsePage({ mediaType }: BrowsePageProps) {
             })}
           </p>
         </div>
-        <div className="flex items-center gap-2 self-end">
-          <label htmlFor="sorting" className="text-muted">
+        <div className="bg-surface border-border flex items-center gap-3 rounded-xl border py-1 pr-1 pl-4 shadow-lg">
+          <label htmlFor="sorting" className="text-foreground/80 text-sm">
             {t("sortBy")}
           </label>
           <SortDropdown sorting={sorting} onSortingChange={changeSorting} />

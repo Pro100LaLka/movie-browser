@@ -48,13 +48,14 @@ function SortDropdown({ sorting, onSortingChange }: SortDropdownProps) {
       <button
         id="sorting"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="text-foreground border-muted bg-surface/80 focus:border-primary focus:ring-primary hover:bg-surface-hover/60 flex w-52 cursor-pointer items-center justify-between rounded-lg border px-4 py-1.5 text-start focus:ring-2 focus-visible:outline-none"
+        aria-expanded={isOpen}
+        className="text-foreground bg-surface-elevated focus-visible:ring-primary hover:bg-surface-hover flex w-48 cursor-pointer items-center justify-between rounded-lg px-4 py-2 text-start font-medium focus-visible:ring-2 focus-visible:outline-none"
       >
         {t("sort." + sorting)}
-        {isOpen ? <ArrowIcon direction="down" /> : <ArrowIcon direction="up" />}
+        <ArrowIcon direction={isOpen ? "up" : "down"} />
       </button>
       {isOpen && (
-        <ul className="bg-surface border-border absolute z-10 mt-0.5 flex w-56 flex-col rounded-lg border-2">
+        <ul className="bg-surface border-border absolute right-0 z-30 mt-2 flex w-56 flex-col rounded-lg border p-1 shadow-xl">
           {MEDIA_SORT_OPTIONS.map((sortOption) => (
             <li key={sortOption}>
               <button
