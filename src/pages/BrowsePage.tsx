@@ -202,19 +202,23 @@ function BrowsePage({ mediaType }: BrowsePageProps) {
         />
       </div>
       <div className="mt-6">{renderResults()}</div>
-      {mediaQuery.isFetchingNextPage ? (
-        <div className="my-6">
-          <MediaListSkeleton />
-        </div>
-      ) : (
-        <div className="flex h-30 items-center justify-center">
-          <LoadMore
-            hasNextPage={mediaQuery.hasNextPage && !!results?.length}
-            isFetchNextPageError={mediaQuery.isFetchNextPageError}
-            fetchNextPage={mediaQuery.fetchNextPage}
-          />
-        </div>
-      )}
+      <div
+        className={
+          mediaQuery.isFetchingNextPage
+            ? "my-6"
+            : "flex h-30 items-center justify-center"
+        }
+      >
+        <LoadMore
+          key={`${mediaType}:${language}:${searchParams}`}
+          hasNextPage={mediaQuery.hasNextPage && !!results?.length}
+          isFetching={mediaQuery.isFetching}
+          isFetchingNextPage={mediaQuery.isFetchingNextPage}
+          isFetchNextPageError={mediaQuery.isFetchNextPageError}
+          fetchNextPage={mediaQuery.fetchNextPage}
+          loading={<MediaListSkeleton />}
+        />
+      </div>
     </>
   );
 }

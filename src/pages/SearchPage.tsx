@@ -11,7 +11,7 @@ import ExclamationIcon from "../components/Icons/ExclamationIcon";
 import EmptySearchIcon from "../components/Icons/EmptySearchIcon";
 
 function SearchPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const tabs = [
     { type: "multi", label: t("all"), emptyMessage: t("noResults") },
@@ -119,7 +119,9 @@ function SearchPage() {
       {searchQuery.hasNextPage && (
         <div className="mt-6 flex items-center justify-center">
           <LoadMore
+            key={`${i18n.language}:${activeTab.type}:${query}`}
             hasNextPage={searchQuery.hasNextPage}
+            isFetching={searchQuery.isFetching}
             isFetchingNextPage={searchQuery.isFetchingNextPage}
             isFetchNextPageError={searchQuery.isFetchNextPageError}
             fetchNextPage={searchQuery.fetchNextPage}
