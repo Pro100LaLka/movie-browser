@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import * as discover from "../api/discover";
-import HeroMovie from "../components/DiscoverPage/HeroMovie";
+import HeroMovie, { HeroSkeleton } from "../components/DiscoverPage/HeroMovie";
 import DiscoverRow from "../components/DiscoverPage/DiscoverRow";
 import "../components/DiscoverPage/discover.css";
 
@@ -22,9 +22,7 @@ function DiscoverPage() {
 
   return (
     <div className="text-foreground pb-20">
-      {movies.isPending && (
-        <div className="discover-hero skeleton -mx-15 -mt-25" />
-      )}
+      {movies.isPending && <HeroSkeleton />}
       {!!movies.data?.length && <HeroMovie movies={movies.data} />}
       <div className="grid gap-14">
         <DiscoverRow

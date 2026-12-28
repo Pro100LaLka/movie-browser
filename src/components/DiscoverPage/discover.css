@@ -1,5 +1,21 @@
 .discover-hero {
+  margin-top: calc(-1 * var(--header-height));
   min-height: clamp(515px, 44vw, 720px);
+  background: radial-gradient(ellipse at 75% 40%, #1b1e24, transparent 65%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-content > :not(:first-child):not(:empty),
+  .hero-controls,
+  .hero-reveal {
+    animation: hero-reveal 320ms ease-out;
+  }
+}
+
+@keyframes hero-reveal {
+  from {
+    opacity: 0;
+  }
 }
 
 .discover-hero h1,

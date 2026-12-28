@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { MovieSummary } from "../../types/movies";
 
 interface HeroBackgroundProps {
@@ -5,6 +6,28 @@ interface HeroBackgroundProps {
   current: number;
   paused: boolean;
   onNext: () => void;
+}
+
+function HeroImage({
+  path,
+  priority,
+}: {
+  path: string | null;
+  priority: boolean;
+}) {
+  const [loaded, setLoaded] = useState(false);
+  if (!path) return null;
+
+  return (
+    <img
+      className="size-full object-cover object-[50%_33%] opacity-0 data-[loaded=true]:opacity-100 motion-safe:transition-opacity motion-safe:duration-500"
+      data-loaded={loaded}
+      onLoad={() => setLoaded(true)}
+      fetchPriority={priority ? "high" : "low"}
+      src={`https://image.tmdb.org/t/p/w1280${path}`}
+      alt=""
+    />
+  );
 }
 
 export function HeroBackground({
@@ -23,14 +46,10 @@ export function HeroBackground({
           style={{ animationPlayState: paused ? "paused" : "running" }}
           onAnimationEnd={index === current ? onNext : undefined}
         >
-          {(movie.backdrop_path || movie.poster_path) && (
-            <img
-              className="size-full object-cover object-[50%_33%]"
-              fetchPriority={index === 0 ? "high" : "low"}
-              src={`https://image.tmdb.org/t/p/w1280${movie.backdrop_path || movie.poster_path}`}
-              alt=""
-            />
-          )}
+          <HeroImage
+            path={movie.backdrop_path || movie.poster_path}
+            priority={index === 0}
+          />
         </div>
       ))}
       <div className="hero-shade absolute inset-0" />

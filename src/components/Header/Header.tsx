@@ -17,7 +17,7 @@ export function Header() {
   return (
     <header
       className={clsx(
-        "sticky top-0 z-50 flex justify-between gap-6 px-15 py-7 transition duration-300",
+        "sticky top-0 z-50 flex h-(--header-height) items-center justify-between gap-6 px-15 transition duration-300",
         scrolled
           ? "bg-background/70 border-b border-white/10 backdrop-blur-lg backdrop-saturate-150"
           : "",

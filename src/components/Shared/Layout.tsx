@@ -4,7 +4,7 @@ import BackToTopBtn from "./BackToTopBtn";
 
 export function Layout() {
   return (
-    <div className="bg-background relative isolate flex min-h-dvh flex-col">
+    <div className="bg-background relative isolate flex min-h-dvh flex-col [--header-height:6.25rem]">
       <BackToTopBtn />
 
       <Header />
