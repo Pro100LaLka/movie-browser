@@ -1,10 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
-import SortDropdown from "../components/BrowsePage/SortDropdown";
+import Dropdown from "../components/Shared/Dropdown";
 import {
   FILTER_DEFAULTS,
   UNSELECTED_GENRE,
   DEFAULT_MEDIA_SORT_OPTION,
+  MEDIA_SORT_OPTIONS,
   isMediaSort,
   type MediaSort,
 } from "../constants/media";
@@ -170,12 +171,16 @@ function BrowsePage({ mediaType }: BrowsePageProps) {
             })}
           </p>
         </div>
-        <div className="bg-surface border-border flex items-center gap-3 rounded-xl border py-1 pr-1 pl-4 shadow-lg">
-          <label htmlFor="sorting" className="text-foreground/80 text-sm">
-            {t("sortBy")}
-          </label>
-          <SortDropdown sorting={sorting} onSortingChange={changeSorting} />
-        </div>
+        <Dropdown
+          id="sorting"
+          label={t("sortBy")}
+          value={sorting}
+          options={MEDIA_SORT_OPTIONS.map((value) => ({
+            value,
+            label: t("sort." + value),
+          }))}
+          onChange={changeSorting}
+        />
       </div>
       <div className="mt-6 flex min-h-14 items-center pb-2">
         <GenreList

@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import clsx from "clsx";
 import type { FilmographyEntry } from "../../types/person";
-import SelectField from "../BrowsePage/SelectField";
+import Dropdown from "../Shared/Dropdown";
 import MediaCard from "../Shared/MediaCard";
 import StatusMessage from "../Shared/StatusMessage";
 import EmptySearchIcon from "../Icons/EmptySearchIcon";
@@ -75,32 +75,33 @@ function Filmography({ entries }: { entries: FilmographyEntry[] }) {
                 </button>
               ))}
             </div>
-            <div className="flex flex-wrap gap-4 lg:ml-auto">
-              <SelectField
+            <div className="flex max-w-full flex-wrap gap-4 lg:ml-auto">
+              <Dropdown
                 id="role"
                 label={t("role")}
                 value={department}
+                options={[
+                  { value: "all", label: t("roles") },
+                  ...Array.from(departments)
+                    .sort()
+                    .map((role) => ({
+                      value: role,
+                      label: t("job." + role, { defaultValue: role }),
+                    })),
+                ]}
                 onChange={setDepartment}
-              >
-                <option value="all">{t("roles")}</option>
-                {Array.from(departments)
-                  .sort()
-                  .map((role) => (
-                    <option key={role} value={role}>
-                      {t("job." + role, { defaultValue: role })}
-                    </option>
-                  ))}
-              </SelectField>
-              <SelectField
+              />
+              <Dropdown
                 id="sort"
                 label={t("sortBy")}
                 value={sort}
+                options={[
+                  { value: "votes", label: t("mostVotes") },
+                  { value: "newest", label: t("newest") },
+                  { value: "oldest", label: t("oldest") },
+                ]}
                 onChange={setSort}
-              >
-                <option value="votes">{t("mostVotes")}</option>
-                <option value="newest">{t("newest")}</option>
-                <option value="oldest">{t("oldest")}</option>
-              </SelectField>
+              />
             </div>
           </>
         )}

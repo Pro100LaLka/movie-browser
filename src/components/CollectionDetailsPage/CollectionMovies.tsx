@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import type { MovieSummary } from "../../types/movies";
 import EmptySearchIcon from "../Icons/EmptySearchIcon";
 import MediaCard from "../Shared/MediaCard";
+import Dropdown from "../Shared/Dropdown";
 import StatusMessage from "../Shared/StatusMessage";
 
 function CollectionMovies({ movies }: { movies: MovieSummary[] }) {
@@ -37,16 +38,17 @@ function CollectionMovies({ movies }: { movies: MovieSummary[] }) {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-semibold sm:text-3xl">{t("movies")}</h2>
         {movies.length > 1 && (
-          <select
-            aria-label={t("sortBy")}
+          <Dropdown
+            id="sort"
+            label={t("sortBy")}
             value={sort}
-            onChange={(event) => setSort(event.target.value)}
-            className="bg-surface border-border hover:border-border-hover focus-visible:outline-primary cursor-pointer rounded-lg border px-3 py-2 text-sm"
-          >
-            <option value="release">{t("releaseOrder")}</option>
-            <option value="newest">{t("newest")}</option>
-            <option value="rating">{t("sort.highest rated")}</option>
-          </select>
+            options={[
+              { value: "release", label: t("releaseOrder") },
+              { value: "newest", label: t("newest") },
+              { value: "rating", label: t("sort.highest rated") },
+            ]}
+            onChange={setSort}
+          />
         )}
       </div>
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))] sm:gap-6">
