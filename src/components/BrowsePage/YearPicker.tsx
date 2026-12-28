@@ -79,9 +79,9 @@ function YearPicker({ label, value, otherYear, onChange }: YearPickerProps) {
         aria-expanded={isOpen}
         aria-label={yearLabel + ": " + (value || t("anyYear"))}
         onClick={togglePicker}
-        className="bg-background border-border hover:border-border-hover aria-expanded:border-primary focus-visible:outline-primary flex h-10.5 w-32 cursor-pointer items-center justify-between rounded-lg border px-3 focus-visible:outline-2"
+        className="bg-background border-border hover:border-border-hover aria-expanded:border-primary focus-visible:outline-primary flex h-10.5 w-23 cursor-pointer items-center justify-between rounded-lg border px-3 focus-visible:outline-2"
       >
-        {value || yearLabel}
+        {value || (label === "From" ? t("from") : t("to"))}
         <ArrowIcon direction={isOpen ? "up" : "down"} />
       </button>
       {isOpen && (

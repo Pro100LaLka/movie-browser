@@ -53,6 +53,7 @@
   "anyLanguage": "Any language",
   "reset": "Reset",
   "allYears": "All years",
+  "decades": "Decades",
   "loadingGenres": "Loading genres...",
   "genreError": "Error while loading genres",
   "genreLabel": "Genre:",

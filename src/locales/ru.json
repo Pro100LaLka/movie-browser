@@ -53,6 +53,7 @@
   "anyLanguage": "Любой язык",
   "reset": "Сбросить",
   "allYears": "Все годы",
+  "decades": "Десятилетия",
   "loadingGenres": "Загрузка жанров…",
   "genreError": "Не удалось загрузить жанры",
   "genreLabel": "Жанр:",

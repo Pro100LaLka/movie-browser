@@ -34,29 +34,60 @@ function FilterPanel({
     type: "language",
   });
   const range = RUNTIME_RANGES[mediaType];
+  const decade = DECADES.find(
+    ({ from, to }) => from === filters.yearFrom && to === filters.yearTo,
+  );
+  const customRange = !decade && (filters.yearFrom > 0 || filters.yearTo > 0);
 
   return (
-    <div className="bg-surface border-border rounded-xl border p-5">
+    <div className="bg-surface/95 border-border rounded-xl border p-5">
       <div className="flex flex-wrap items-end gap-5">
-        <div>
-          <p className="text-muted mb-1.5 text-xs font-medium tracking-wide uppercase">
-            {mediaType === "tv" ? t("premiereYear") : t("releaseYear")}
-          </p>
-          <div className="text-muted flex items-center gap-2">
-            <YearPicker
-              label="From"
-              value={filters.yearFrom}
-              otherYear={filters.yearTo}
-              onChange={(from) => onYearsChange(from, filters.yearTo)}
-            />
-            <span>&ndash;</span>
-            <YearPicker
-              label="To"
-              value={filters.yearTo}
-              otherYear={filters.yearFrom}
-              onChange={(to) => onYearsChange(filters.yearFrom, to)}
-            />
+        <div className="flex flex-wrap items-end gap-2">
+          <div>
+            <p className="text-foreground mb-2 text-sm font-medium">
+              {mediaType === "tv" ? t("premiereYear") : t("releaseYear")}
+            </p>
+            <div className="text-muted flex flex-wrap items-center gap-2">
+              <YearPicker
+                label="From"
+                value={filters.yearFrom}
+                otherYear={filters.yearTo}
+                onChange={(from) => onYearsChange(from, filters.yearTo)}
+              />
+              <YearPicker
+                label="To"
+                value={filters.yearTo}
+                otherYear={filters.yearFrom}
+                onChange={(to) => onYearsChange(filters.yearFrom, to)}
+              />
+            </div>
           </div>
+          <select
+            id="decade"
+            aria-label={t("decades")}
+            className="bg-background text-foreground border-border hover:border-border-hover focus-visible:outline-primary h-10.5 w-40 cursor-pointer rounded-lg border px-3 text-sm focus-visible:outline-2"
+            value={customRange ? "custom" : String(decade?.from ?? "")}
+            onChange={(event) => {
+              const selected = DECADES.find(
+                ({ from }) => from === Number(event.target.value),
+              );
+              onYearsChange(selected?.from ?? 0, selected?.to ?? 0);
+            }}
+          >
+            {customRange && (
+              <option value="custom" hidden>
+                {t("decades")}
+              </option>
+            )}
+            <option value="">{t("allYears")}</option>
+            {DECADES.slice()
+              .reverse()
+              .map(({ from }) => (
+                <option key={from} value={from}>
+                  {t("decade", { year: from })}
+                </option>
+              ))}
+          </select>
         </div>
 
         <RangeField
@@ -102,19 +133,6 @@ function FilterPanel({
         >
           {t("reset")}
         </button>
-      </div>
-      <div className="mt-4 flex flex-wrap gap-2">
-        {[{ from: 0, to: 0 }, ...DECADES].map(({ from, to }) => (
-          <button
-            key={from}
-            type="button"
-            aria-pressed={filters.yearFrom === from && filters.yearTo === to}
-            onClick={() => onYearsChange(from, to)}
-            className="text-foreground border-border hover:bg-surface-hover aria-pressed:bg-primary aria-pressed:text-on-primary focus-visible:outline-primary cursor-pointer rounded-full border px-4 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 aria-pressed:border-transparent aria-pressed:font-medium"
-          >
-            {from ? t("decade", { year: from }) : t("allYears")}
-          </button>
-        ))}
       </div>
     </div>
   );

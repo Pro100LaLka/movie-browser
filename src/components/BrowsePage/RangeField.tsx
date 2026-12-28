@@ -34,11 +34,18 @@ function RangeField({
     if (next !== value) onCommit(next);
   }
 
+  const isRuntime = id === "runtime_max";
+
   return (
-    <div className="flex min-w-52 flex-1 flex-col gap-1.5">
-      <div className="text-muted flex justify-between text-xs font-medium tracking-wide uppercase">
+    <div
+      className={`flex flex-1 flex-col gap-2 ${isRuntime ? "min-w-56" : "min-w-44"}`}
+    >
+      <div className="text-foreground flex flex-wrap justify-between gap-x-1 text-sm font-medium">
         <label htmlFor={id}>{label}</label>
-        <output htmlFor={id} className="text-foreground normal-case">
+        <output
+          htmlFor={id}
+          className={isRuntime ? "text-teal-300" : "text-primary"}
+        >
           {formatValue(draft)}
         </output>
       </div>
@@ -52,7 +59,7 @@ function RangeField({
         onChange={(e) => setDraft(Number(e.target.value))}
         onPointerUp={commit}
         onKeyUp={commit}
-        className="accent-primary h-10.5 w-full cursor-pointer"
+        className={`h-10.5 w-full cursor-pointer ${isRuntime ? "accent-teal-300" : "accent-primary"}`}
       />
     </div>
   );
